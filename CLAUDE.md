@@ -68,3 +68,17 @@ Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_
 - Garmin data import.
 - Invite 2-3 testers with a short consent note: what's collected, who sees it, how to delete it. Meal descriptions go to the AI provider when AI estimates are on.
 - Trends: cycle-phase view once there are 2-3 logged cycles.
+
+## Agent skills
+
+### Issue tracker
+
+Tickets are local markdown files under `.scratch/`, ignored by git because this repo is public. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root, created when first needed. See `docs/agents/domain.md`.

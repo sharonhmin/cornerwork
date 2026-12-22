@@ -1,1 +1,4 @@
 .DS_Store
+
+# Work tickets: kept on this Mac only, because the repo is public
+.scratch/
