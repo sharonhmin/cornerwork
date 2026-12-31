@@ -149,6 +149,8 @@
       content: ""; position: absolute; left: 0; right: 0; top: 44px; height: 44px; pointer-events: none;
       border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
     }
+    .tick { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: 15px; }
+    .tick input { flex: none; width: 20px; height: 20px; margin: 0; }
     details.guide { margin-top: 12px; font-size: 14px; color: var(--muted); }
     details.guide summary { cursor: pointer; }
     details.guide p { margin: 6px 0; }
@@ -467,6 +469,12 @@
       <div class="gap"></div>
       <label class="field" for="a-weight">Starting weight <span class="hint" id="a-unit-label"></span></label>
       <input type="number" id="a-weight" step="0.1" inputmode="decimal" placeholder="What you weigh now">
+      <div class="gap"></div>
+      <label class="field">Before you start</label>
+      <p class="hint">CornerWork stores what you log, including your weight, food and period. Other athletes can't see it. Sharon, who runs CornerWork, can.
+        <button type="button" class="link" data-open="sheet-data">Read how your data is used</button></p>
+      <label class="tick"><input type="checkbox" id="a-fit"> I'm 18 or older, and I'm not pregnant.</label>
+      <label class="tick"><input type="checkbox" id="a-agree"> I agree to CornerWork storing and using my data, including my health data, as described.</label>
       <div class="gap"></div>
       <button class="primary" type="submit">Continue</button>
       <div id="about-message" class="message"></div>
@@ -788,7 +796,60 @@
         <label class="field">Distance</label>
         <div class="choices" id="u-distance"></div>
       </div>
-  <button type="button" class="link" id="logout-btn" style="display:block;margin:4px auto 20px">Sign out</button>
+      <div class="card">
+        <h2>Your data</h2>
+        <p class="hint">What is stored, who can see it, and how to download or erase it.</p>
+        <button type="button" class="secondary" data-open="sheet-data">See your data options</button>
+      </div>
+  <button type="button" class="link" id="logout-btn" style="display:block;margin:20px auto">Sign out</button>
+</div>
+
+
+<!-- YOUR DATA: the notice, download and erase.
+     Changed how data is used? Change this text and raise NOTICE_VERSION, so everyone is asked again. -->
+<div class="sheet" id="sheet-data">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2>Your data</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
+  <div class="card">
+    <h2>What is stored</h2>
+    <p>Your email address, and what you type in: height, birth year, weight, sleep, energy, food, training, periods, symptoms, mood, notes, camps and goals.</p>
+    <p>Only your email and the three answers on the first page are required. Everything else is up to you.</p>
+  </div>
+  <div class="card">
+    <h2>What it is used for</h2>
+    <p>To show you your own numbers and check that your weight plan is safe. It isn't sold, used for ads, or used to train AI. The food and photos you log are not sent to an AI company.</p>
+  </div>
+  <div class="card">
+    <h2>Who can see it</h2>
+    <p><strong>Other athletes</strong> can't see anything you log, and neither can your coach.</p>
+    <p><strong>Sharon</strong> runs CornerWork and its database, so Sharon is able to see everything in it. Sharon only looks to fix a problem you report.</p>
+    <p><strong>Supabase</strong> is the company that stores the database. It is encrypted there and on its way to and from your phone.</p>
+    <p><strong>GitHub and jsDelivr</strong> deliver the app to your phone. Like any website, they can see your internet address. They don't get what you log.</p>
+    <p><strong>The email service</strong> that sends your sign-in email sees your email address.</p>
+  </div>
+  <div class="card">
+    <h2>What CornerWork is not</h2>
+    <p>It isn't medical advice, and it's still being tested, so it can be wrong. Stop using the weight plans and talk to a doctor if you become pregnant, feel unwell or lose your period.</p>
+  </div>
+  <!-- Hidden until someone is past the first page: before that, there is nothing to download -->
+  <div class="card" id="data-actions">
+    <h2>Download</h2>
+    <p>Get a copy of everything you've logged. It opens in Excel, Numbers or Google Sheets.</p>
+    <button type="button" class="secondary" id="data-download">Download my data</button>
+    <div id="data-message" class="message"></div>
+    <div class="gap"></div>
+    <h2>Erase</h2>
+    <p>This removes your account and everything you've logged, right away. It can't be undone. If the database has automatic backups, those copies are gone within 7 days. Supabase's own sign-in records can last a little longer.</p>
+    <p>Can't sign in? Ask Sharon to erase your account for you.</p>
+    <button type="button" class="secondary" id="data-erase">Erase my account</button>
+    <div id="data-sure" hidden>
+      <p><strong>Erase everything? Nobody can bring it back, including Sharon.</strong></p>
+      <button type="button" class="primary" id="data-erase-yes">Yes, erase everything</button>
+      <div style="height:10px"></div>
+      <button type="button" class="secondary" id="data-erase-no">Keep my account</button>
+    </div>
+    <div id="erase-message" class="message"></div>
+  </div>
 </div>
 
 
@@ -1394,6 +1455,7 @@ function openSheet(id, date) {
   if (id === "sheet-train" && editingSession) stopEditingSession();
   if (id === "sheet-period")  preparePeriod();
   if (id === "sheet-settings") prepareSettings();
+  if (id === "sheet-data") prepareData();
   if (id === "sheet-how") showHow();
 }
 function closeSheets() {
@@ -3056,6 +3118,7 @@ async function loadProfile() {
   const result = await db.from("athlete_profile").select("*").maybeSingle();
   readGoals(result.data || {});
   profileFailed = !!result.error;
+  agreed = hasAgreed(result.data);
   classLimitKg = result.data && result.data.class_limit_kg !== null ? Number(result.data.class_limit_kg) : null;
   // First time here: start from the camp, if there is one
   if (classLimitKg === null && currentCamp && currentCamp.goal_weight_kg !== null) classLimitKg = Number(currentCamp.goal_weight_kg);
@@ -3343,7 +3406,16 @@ function showCalendarDay() {
 // GOAL: height, birth year and starting weight are needed before the app opens.
 // If the profile couldn't be loaded (no signal, say), don't ask again for what she may have already given.
 let profileFailed = false;
-function aboutMissing() { return !profileFailed && !(goals.heightCm && goals.birthYear && goals.startWeightKg); }
+function aboutMissing() { return !profileFailed && !(goals.heightCm && goals.birthYear && goals.startWeightKg && agreed); }
+
+// Has she agreed to the newest data notice? Raise the number when the notice changes, and everyone is asked again.
+const NOTICE_VERSION = 1;
+let agreed = false;
+function hasAgreed(profile) {
+  if (!profile) return false;                       // brand new
+  if (!("agreed_at" in profile)) return true;       // schema_v7 hasn't been run yet: don't lock anyone out
+  return !!profile.agreed_at && profile.agreed_version >= NOTICE_VERSION;
+}
 
 // The newest weigh-in, or her starting weight before the first one
 function bodyWeightKg() { return latestWeightKg ?? goals.startWeightKg; }
@@ -3372,10 +3444,13 @@ $("about-form").addEventListener("submit", async function (event) {
   const height = readHeight("a"), born = toNumber($("a-born").value), weight = unitToKg($("a-weight").value);
   let problem = aboutProblem(height, born);
   if (!problem) problem = startWeightProblem(weight);
+  if (!problem && !$("a-fit").checked) problem = "CornerWork is only for athletes who are 18 or older and not pregnant. If you're pregnant, a doctor or midwife can help you train safely.";
+  if (!problem && !$("a-agree").checked) problem = "Tick the box to agree to how your data is used. CornerWork can't store anything without it.";
   if (problem) { showMessage("about-message", problem, "error"); return; }
   showMessage("about-message", "Saving...", "ok");
   const result = await db.from("athlete_profile").upsert({
-    user_id: currentUser.id, height_cm: height, birth_year: Math.round(born), start_weight_kg: weight, updated_at: new Date().toISOString()
+    user_id: currentUser.id, height_cm: height, birth_year: Math.round(born), start_weight_kg: weight, updated_at: new Date().toISOString(),
+    agreed_at: new Date().toISOString(), agreed_version: NOTICE_VERSION
   });
   if (result.error) { showMessage("about-message", "Not saved: " + result.error.message, "error"); return; }
   showMessage("about-message", "", "ok");
@@ -3385,6 +3460,86 @@ $("about-form").addEventListener("submit", async function (event) {
   loadToday();
 });
 $("about-logout").addEventListener("click", async function () { await db.auth.signOut(); });
+
+// ----- Your data: download and erase -----
+// Every table that holds something she logged. A new table must be added here too.
+const DATA_TABLES = [["athlete_profile","About you and goals"], ["daily_checkins","Daily check-ins"], ["periods","Periods"], ["food_entries","Food"],
+                     ["food_favorites","Favorite foods"], ["training_sessions","Training"], ["camps","Camps"]];
+
+function prepareData() {
+  $("data-actions").hidden = !(profileReady && !aboutMissing());
+  $("data-sure").hidden = true;
+  $("data-erase").hidden = false;
+  showMessage("data-message", "", "ok");
+  showMessage("erase-message", "", "ok");
+}
+
+// The database hands over 1000 rows at most, so ask page by page until there are no more.
+async function everyRow(table) {
+  const size = 1000;
+  let rows = [], page;
+  do {
+    page = await db.from(table).select("*").order(table === "athlete_profile" ? "user_id" : "id").range(rows.length, rows.length + size - 1);
+    if (page.error) throw page.error;
+    rows = rows.concat(page.data);
+  } while (page.data.length === size);
+  return rows;
+}
+
+// One box in the spreadsheet. Quotes keep commas and line breaks inside their box.
+function csvBox(value) {
+  let text = value === null || value === undefined ? "" : Array.isArray(value) ? value.join(", ") : String(value);
+  if (typeof value === "string" && /^[=+@-]/.test(text)) text = "'" + text;   // stops a note like "=1+1" from running as a formula
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+// One table: its name, the column names, then one line per row
+function csvTable(title, rows) {
+  const columns = Object.keys(rows[0] || {}).filter(function (c) { return c !== "user_id"; });
+  const lines = rows.map(function (row) { return columns.map(function (c) { return csvBox(row[c]); }).join(","); });
+  return [csvBox(title)].concat(rows.length ? [columns.join(",")].concat(lines) : ["Nothing logged"]).join("\r\n");
+}
+
+$("data-download").addEventListener("click", async function () {
+  showMessage("data-message", "Collecting your data...", "ok");
+  try {
+    const parts = [csvBox("Account") + "\r\nemail\r\n" + csvBox(currentUser.email)];
+    for (const table of DATA_TABLES) parts.push(csvTable(table[1], await everyRow(table[0])));
+    // The mark at the front tells Excel to read accents and emoji correctly
+    const file = new File(["\ufeff" + parts.join("\r\n\r\n")], "cornerwork-" + todayLocal() + ".csv", { type: "text/csv" });
+    // On a phone, open the share menu (Save to Files, Mail...). On a computer, download it.
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); showMessage("data-message", "", "ok"); return; }
+      catch (e) { if (e.name === "AbortError") { showMessage("data-message", "", "ok"); return; } }   // she closed the menu
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = file.name;
+    link.click();
+    showMessage("data-message", "Downloaded " + file.name, "ok");
+  } catch (e) {
+    showMessage("data-message", "Couldn't collect everything, so nothing was downloaded. Check your connection and try again.", "error");
+  }
+});
+
+// Two taps to erase, so it can't happen by accident
+function askErase(asking) {
+  $("data-sure").hidden = !asking;
+  $("data-erase").hidden = asking;
+}
+$("data-erase").addEventListener("click", function () { askErase(true); });
+$("data-erase-no").addEventListener("click", function () { askErase(false); });
+$("data-erase-yes").addEventListener("click", async function () {
+  showMessage("erase-message", "Erasing...", "ok");
+  const result = await db.rpc("erase_my_account");
+  if (result.error) { showMessage("erase-message", "Not erased. Check your connection and try again, or ask Sharon.", "error"); return; }
+  await db.auth.signOut({ scope: "local" });       // the account is gone, so only this phone needs to forget it
+  try { localStorage.clear(); } catch (e) { /* storage blocked: fine */ }
+  showErased();
+});
+// Start the page fresh, so nothing of hers is left on the screen
+function showErased() {
+  document.body.innerHTML = '<main><h1>Your account is erased</h1><p>Everything you logged is gone. Thank you for trying CornerWork.</p></main>';
+}
 
 // ----- Daily goals -----
 // Saved with her profile, so they follow her to a new phone.
