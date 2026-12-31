@@ -61,7 +61,7 @@ Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_
 - **Under-fueling warning** needs two signs together: over 1% a week lost for two weeks, a week of low energy or poor sleep, or over 35 days without a period (skipped when birth control or her usual cycle explains it). Suggest seeing a doctor or dietitian; never diagnose.
 - **"Today's call" (goal 2) is on hold**: it needs an effort score for every session, which we chose not to ask for.
 - **Privacy for testers**: invite-only sign-up, buttons to download and delete their data, AI food estimates off unless they opt in. The consent note says plainly that Sharon, as database owner, can see their data, and looks to fix a reported problem and to check how well the app works (weigh-ins, predictions).
-- **The data notice must stay true.** It is the `sheet-data` panel in `index.html`. When data use changes, change its text and raise `NOTICE_VERSION`, so everyone is asked again. A new table needs `user_id ... on delete cascade` and a line in `DATA_TABLES`, so it can be erased and downloaded.
+- **The data notice must stay true.** It is the `sheet-data` panel in `index.html`. When data use changes, change its text and raise `NOTICE_VERSION`, so everyone is asked again. Sharon approved the current wording (Dec 31, 2026), so show a draft before changing it, and use the full name Sharon Min. A new table needs `user_id ... on delete cascade` and a line in `DATA_TABLES`, so it can be erased and downloaded.
 - **Must work without a wearable.** Testers type things in; a watch only adds detail.
 - **Food is logged through the day**, and must stay quick.
 - **Works for every cycle type**, including birth control and irregular cycles. Sharon's own data covers only a natural cycle.
