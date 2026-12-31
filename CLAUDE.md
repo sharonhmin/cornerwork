@@ -23,12 +23,14 @@ A phone-first tracking app for female combat-sport athletes: weight, menstrual c
 
 ## Database (see `database/`)
 
-Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_v3.sql`. **New changes go in a new numbered file** (`schema_v4.sql`, ...) and must be run by hand in Supabase. Never edit a file that has already been run.
+Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_v3.sql`. The current app also needs `schema_v5.sql` (class limit outside camps) and `schema_v6.sql` (periods, goals, recovery sessions). **New changes go in a new numbered file** and must be run by hand in Supabase. Never edit a file that has already been run.
 
 - `daily_checkins`: one row per athlete per day (unique `user_id, date`). Weight in kg, sleep hours, period flow, symptoms, six 1-5 ratings where **1 = bad, 5 = good for every scale**.
 - `training_sessions`: one row per session. `category` (combat/run/strength/other), `sport`, `components` (text array), sparring intensity, run fields, `minutes`, `rpe` (0-10), `performance` (worse/expected/better: the answer key for readiness calls).
 - `food_entries` and `food_favorites`: `source` records favorite / ai / manual.
 - `camps`: one fight preparation each. Off-season (no camp) is a normal state.
+- `periods`: one row per period, first day to last day.
+- `athlete_profile`: one row per athlete: class limit, daily goals, height, birth year, starting weight.
 
 ## Decisions already made (don't undo without discussing)
 
@@ -40,7 +42,9 @@ Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_
 - **Sessions are logged whole** when they are logged, with component tags, not drill by drill.
 - **Session parts share one internal list**; each sport shows its own labels (e.g. `pads` shows as "Mitts" in boxing, `sparring` as "Rolling" in BJJ).
 - **Food logging has three ways in**: one-tap favorites, AI estimate (editable), manual numbers. Consistency matters more than precision: later, logged intake plus the weight trend will estimate real maintenance.
-- **Daily targets** (calories, protein) are stored in localStorage on the phone.
+- **Daily goals** (calories, protein, sleep) are saved in `athlete_profile`. Only units are remembered on the phone.
+- **Recovery sessions never count as training days.**
+- **Pace**: up to 1% a week is the default. The athlete can choose 1 to 1.5%. Above that is refused, and so is any weight below 18.5 kg per square metre of height.
 - **First question to answer** (Dec 2026): "Can I make this weight safely by this date?" It comes before the forecast and today's call.
 - **The weight check answers On track, Tight or Not safely**, with a likely range and the reason. It uses the 7-day average, her recent pace and about 0.5 kg of room for the cycle.
 - **Refuse extreme plans, and always offer a safer one** (see `docs/adr/0001-refuse-unsafe-plans.md`).
@@ -57,7 +61,7 @@ Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_
 - **Must work without a wearable.** Testers type things in; a watch only adds detail.
 - **Food is logged through the day**, and must stay quick.
 - **Works for every cycle type**, including birth control and irregular cycles. Sharon's own data covers only a natural cycle.
-- **Design**: Today home screen, bottom tab bar (Today, Trends, History, Camp), logging in slide-up sheets. Palette "fig + olive": fig `#5A2A43` for structure, deep olive `#5E6B2E` for quiet data, bright olive `#B7C36A` for progress and the main button, oat `#F4F0EA` background. Dark mode follows the phone. Font: Helvetica Neue / Helvetica. Avoid pastel "shrink it and pink it" styling.
+- **Design**: Today, Trends and Camp in a bottom tab bar, Settings behind the icon at the top, logging in slide-up panels. It reads like a bank statement: white page, thin lines instead of boxes, and only safety warnings get a colored block. Fig `#5A2A43` for headings, buttons and weight; sage `#B7C36A` and olive `#5E6B2E` for food, progress and picked options. Light mode only. Font: Helvetica Neue / Helvetica. Icons come from the one list at the top of `index.html`, never emoji. Button groups stay on one row. Avoid pastel "shrink it and pink it" styling.
 
 ## How Sharon wants code written
 
@@ -87,6 +91,7 @@ Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_
 4. Invite testers.
 5. Food suggestions, strength logging.
 6. Later: cycle-based forecast, watch connections, fight-week coaching.
+7. Later: moving up a class. Some fighters are naturally light and must gain weight to find opponents, because the pool of women is small. Don't build it yet, but don't design anything that assumes the goal is always to lose weight.
 
 Working if, after 8 weeks: people weigh in at least 5 mornings a week, and 4-week predictions land within 1 kg of the real 7-day average.
 

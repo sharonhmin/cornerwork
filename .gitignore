@@ -1,4 +1,9 @@
 .DS_Store
 
+# Private health data: exports and import previews must never be committed
+*[Gg]armin*/
+*.xlsx
+private/
+
 # Work tickets: kept on this Mac only, because the repo is public
 .scratch/

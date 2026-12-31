@@ -26,6 +26,10 @@ _Avoid_: Diet, weight loss phase
 Weight lost in the last days before a weigh-in by changing water, salt, carbs or fiber. It comes back after eating and drinking.
 _Avoid_: Water cut (water is only one part of it)
 
+**Moving up**:
+Gaining weight on purpose to compete in a heavier class, usually because there are too few opponents in a lighter one.
+_Avoid_: Bulking
+
 ### Preparation
 
 **Camp**:
