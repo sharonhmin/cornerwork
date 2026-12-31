@@ -203,7 +203,9 @@
     .balance .big small { font-size: 21px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
     .balance .cta { flex: none; font-size: 15px; font-weight: 700; padding: 11px 16px; border-radius: 10px; background: var(--btn); color: var(--btn-text); }
     .balance .cta.done { background: none; color: var(--muted); font-weight: 400; padding: 11px 0; }
-    .today-line { display: block; width: calc(100% + 32px); margin: 12px -16px 4px; }   /* runs edge to edge */
+    #t-progress { padding: 4px 0 20px; }
+    #t-progress .bar { margin-top: 34px; }
+    #t-progress .bar-ends { margin-bottom: 8px; }
     /* One line per subject: name, small chart, number */
     button.stat { display: grid; grid-template-columns: 1fr 100px 92px; align-items: center; gap: 12px; min-height: 62px; border-top: 1px solid var(--line); }
     .stat svg { width: 100px; height: 26px; display: block; }
@@ -337,6 +339,8 @@
     .bar .early { opacity: 0.35; }   /* progress beyond the plan: paler, so faster doesn't look like winning */
     .bar .mark { position: absolute; top: -6px; width: 3px; height: 22px; margin-left: -1px; border-radius: 2px; background: var(--fig); }
     .bar .mark::after { content: attr(data-label); position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; color: var(--muted); }
+    .bar .mark.at-start::after { left: 0; transform: none; }
+    .bar .mark.at-end::after { left: auto; right: 0; transform: none; }
     .bar-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
     /* One small mark per day, shared by the camp calendar and its key */
     .mark-day { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px dotted var(--muted); vertical-align: middle; }
@@ -423,7 +427,7 @@
     <h1 style="font-size:40px">CornerWork</h1>
     <p class="hint" style="font-size:16px">Helps women in combat sports make weight, with periods taken into account.</p>
     <div class="card" style="margin-top:24px">
-      <h2>Sign in</h2>
+      <h2>Sign In</h2>
       <!-- GOAL: sign in with a typed code. An emailed link would open in the phone's
            browser, and on an iPhone that can't sign in the home screen app.
            Step 1 asks for the email. Step 2 replaces it and asks for the code. -->
@@ -431,17 +435,17 @@
         <p class="hint">You'll get an email with a sign-in code.</p>
         <input type="email" id="login-email" placeholder="you@example.com" required>
         <div style="height:12px"></div>
-        <button class="primary" type="submit">Send me a code</button>
+        <button class="primary" type="submit">Send Me a Code</button>
       </form>
       <div id="login-message" class="message"></div>
       <form id="code-form" hidden>
         <p class="hint" id="code-hint"></p>
-        <label class="field" for="login-code">Sign-in code</label>
+        <label class="field" for="login-code">Sign-In Code</label>
         <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" required>
         <div style="height:12px"></div>
-        <button class="primary" type="submit">Sign in</button>
+        <button class="primary" type="submit">Sign In</button>
         <div id="code-message" class="message"></div>
-        <button type="button" class="link" id="code-again" style="display:block;margin:4px auto 0">Send a new code or change email</button>
+        <button type="button" class="link" id="code-again" style="display:block;margin:4px auto 0">Send a New Code or Change Email</button>
       </form>
     </div>
   </section>
@@ -453,7 +457,7 @@
        ============================================================ -->
   <section id="about-view" hidden>
     <div style="height:4vh"></div>
-    <h1>About you</h1>
+    <h1>About You</h1>
     <p class="hint" style="font-size:16px">CornerWork needs these three to check that a weight class and a food goal are safe for you.</p>
     <form class="card" id="about-form" style="margin-top:20px" novalidate>
       <label class="field">Units</label>
@@ -466,22 +470,22 @@
         <input type="number" id="a-inches" step="0.5" inputmode="decimal" aria-label="Height, inches" placeholder="5 in">
       </div>
       <div class="gap"></div>
-      <label class="field" for="a-born">Birth year</label>
+      <label class="field" for="a-born">Birth Year</label>
       <input type="number" id="a-born" inputmode="numeric" placeholder="1995">
       <div class="gap"></div>
-      <label class="field" for="a-weight">Starting weight <span class="hint" id="a-unit-label"></span></label>
+      <label class="field" for="a-weight">Starting Weight <span class="hint" id="a-unit-label"></span></label>
       <input type="number" id="a-weight" step="0.1" inputmode="decimal" placeholder="What you weigh now">
       <div class="gap"></div>
-      <label class="field">Before you start</label>
+      <label class="field">Before You Start</label>
       <p class="hint">CornerWork stores what you log, including your weight, food and period. Other athletes can't see it. Sharon, who runs CornerWork, can.
-        <button type="button" class="link" data-open="sheet-data">Read how your data is used</button></p>
+        <button type="button" class="link" data-open="sheet-data">Read How Your Data Is Used</button></p>
       <label class="tick"><input type="checkbox" id="a-fit"> I'm 18 or older, and I'm not pregnant.</label>
       <label class="tick"><input type="checkbox" id="a-agree"> I agree to CornerWork storing and using my data, including my health data, as described.</label>
       <div class="gap"></div>
       <button class="primary" type="submit">Continue</button>
       <div id="about-message" class="message"></div>
     </form>
-    <button type="button" class="link" id="about-logout" style="display:block;margin:4px auto 20px">Sign out</button>
+    <button type="button" class="link" id="about-logout" style="display:block;margin:4px auto 20px">Sign Out</button>
   </section>
 
 
@@ -503,10 +507,11 @@
       <!-- Your weight, like the balance in a bank app. Tap to check in. -->
       <button type="button" class="plain" id="t-weight-card">
         <span class="hint" id="t-weight-when"></span>
-        <span class="balance"><span class="big" id="t-weight">–</span><span class="cta" id="t-checkin-cta">Weigh in</span></span>
+        <span class="balance"><span class="big" id="t-weight">–</span><span class="cta" id="t-checkin-cta">Weigh In</span></span>
         <span class="hint" id="t-trend"></span>
       </button>
-      <div id="t-line"></div>
+      <!-- Where that weight is heading. In camp: the plan. Between camps: your range. Tap to open Camp. -->
+      <button type="button" class="plain" id="t-progress" hidden></button>
 
       <!-- Only shown when weight is dropping too fast. Stays until the pace slows. -->
       <div class="card alert" id="t-fast-loss" hidden></div>
@@ -524,8 +529,8 @@
       <div id="t-period-ask" hidden>
         <p class="hint">Is your period still going?</p>
         <div class="row">
-          <button type="button" class="secondary" data-period-answer="ended">It ended</button>
-          <button type="button" class="secondary" data-period-answer="going">Still going</button>
+          <button type="button" class="secondary" data-period-answer="ended">It Ended</button>
+          <button type="button" class="secondary" data-period-answer="going">Still Going</button>
         </div>
       </div>
       <!-- Only shown when sleep is short AND something else is adding strain. Tap to read why. -->
@@ -554,10 +559,10 @@
       </div>
 
       <div class="card">
-        <h2>Your week</h2>
+        <h2>Your Week</h2>
         <div id="r-week"></div>
       </div>
-      <button type="button" class="secondary" id="r-edit">Edit a past day</button>
+      <button type="button" class="secondary" id="r-edit">Edit a Past Day</button>
     </section>
 
 
@@ -570,16 +575,16 @@
       <!-- In camp: how it's going. Between camps: the next step. -->
       <div class="card" id="camp-summary" hidden></div>
       <div class="card" id="camp-none" hidden>
-        <h2>Between camps</h2>
+        <h2>Between Camps</h2>
         <p class="hint">No fight booked? Keep logging as normal. It shows your usual pattern, which makes the next cut easier to plan.</p>
-        <button type="button" class="primary" id="camp-start">Set up a camp</button>
+        <button type="button" class="primary" id="camp-start">Set Up a Camp</button>
         <div style="height:10px"></div>
-        <button type="button" class="secondary" data-open="sheet-check">Can I make a weight safely?</button>
+        <button type="button" class="secondary" data-open="sheet-check">Can I Make a Weight Safely?</button>
       </div>
 
       <!-- Training, recovery and notes, one mark per day -->
       <div class="card">
-        <h2 id="k-title">Last 6 weeks</h2>
+        <h2 id="k-title">Last 6 Weeks</h2>
         <div id="k-weeks"><p class="hint">Loading...</p></div>
         <div id="k-day"></div>
       </div>
@@ -610,11 +615,11 @@
   <div class="sheet-head"><h2>Log</h2><button class="close-btn" data-close aria-label="Close">✕</button></div>
   <button class="menu-option" data-open="sheet-morning">
     <svg class="icon"><use href="#i-scale"/></svg>
-    <div><strong>Morning check-in</strong><span>Weight, sleep and energy</span></div>
+    <div><strong>Morning Check-In</strong><span>Weight, sleep and energy</span></div>
   </button>
   <button class="menu-option" data-open="sheet-period">
     <svg class="icon"><use href="#i-period"/></svg>
-    <div><strong>Period &amp; symptoms</strong><span>Start, end, flow, symptoms and mood</span></div>
+    <div><strong>Period &amp; Symptoms</strong><span>Start, end, flow, symptoms and mood</span></div>
   </button>
   <button class="menu-option" data-open="sheet-food">
     <svg class="icon"><use href="#i-food"/></svg>
@@ -630,7 +635,7 @@
 <!-- MORNING CHECK-IN -->
 <form class="sheet" id="sheet-morning">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2>Morning check-in</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-head"><h2>Morning Check-In</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
   <p class="hint">Best practice: weigh in consistently after you wake up and have used the bathroom, and before eating or drinking.</p>
 
   <div class="card">
@@ -647,11 +652,11 @@
       <span class="wheel-dot">.</span>
       <div class="wheel" id="m-wheel-tenth" tabindex="0" aria-label="Decimal"></div>
     </div>
-    <button type="button" class="secondary" id="m-same" hidden>Same as last time</button>
+    <button type="button" class="secondary" id="m-same" hidden>Same as Last Time</button>
   </div>
 
   <div class="card">
-    <label class="field">Hours slept <span class="hint">(optional)</span></label>
+    <label class="field">Hours Slept <span class="hint">(optional)</span></label>
     <div class="row">
       <input type="number" id="m-sleep-h" inputmode="numeric" min="0" max="24" placeholder="hours">
       <input type="number" id="m-sleep-m" inputmode="numeric" min="0" max="59" placeholder="minutes">
@@ -660,7 +665,7 @@
 
   <div class="card">
     <p class="hint" style="margin-top:0">1 = bad, 5 = good.</p>
-    <div class="rating"><label class="field">Sleep quality</label><div class="choices" id="m-sleep_quality"></div><div class="scale-ends"><span>terrible</span><span>great</span></div></div>
+    <div class="rating"><label class="field">Sleep Quality</label><div class="choices" id="m-sleep_quality"></div><div class="scale-ends"><span>terrible</span><span>great</span></div></div>
     <div class="rating" style="margin-bottom:0"><label class="field">Energy</label><div class="choices" id="m-energy"></div><div class="scale-ends"><span>exhausted</span><span>fresh</span></div></div>
   </div>
 
@@ -670,7 +675,7 @@
     <textarea id="m-notes" placeholder="Travel, illness, big salty dinner..."></textarea>
   </div>
 
-  <button class="primary" type="submit">Save check-in</button>
+  <button class="primary" type="submit">Save Check-In</button>
   <div id="morning-message" class="message"></div>
 </form>
 
@@ -678,22 +683,22 @@
 <!-- PERIOD & SYMPTOMS -->
 <div class="sheet" id="sheet-period">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2>Period &amp; symptoms</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-head"><h2>Period &amp; Symptoms</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
 
   <!-- Start and end: two taps per period -->
   <div class="card">
     <h2 id="p-title">Period</h2>
     <p class="hint" id="p-status"></p>
     <div class="row">
-      <div><label class="field" for="p-start">First day</label><input type="date" id="p-start"></div>
-      <div id="p-end-box"><label class="field" for="p-end">Last day</label><input type="date" id="p-end"></div>
+      <div><label class="field" for="p-start">First Day</label><input type="date" id="p-start"></div>
+      <div id="p-end-box"><label class="field" for="p-end">Last Day</label><input type="date" id="p-end"></div>
     </div>
     <div class="gap"></div>
-    <button type="button" class="primary" id="p-start-btn">Period started</button>
-    <button type="button" class="primary" id="p-end-btn">Period ended</button>
+    <button type="button" class="primary" id="p-start-btn">Period Started</button>
+    <button type="button" class="primary" id="p-end-btn">Period Ended</button>
     <div class="row" id="p-open-links" style="margin-top:10px">
-      <button type="button" class="link" id="p-going">Still going, save first day</button>
-      <button type="button" class="link" id="p-delete">Logged by mistake</button>
+      <button type="button" class="link" id="p-going">Still Going, Save First Day</button>
+      <button type="button" class="link" id="p-delete">Logged by Mistake</button>
     </div>
     <div id="p-message" class="message"></div>
     <div id="p-past"></div>
@@ -724,7 +729,7 @@
       <label class="field">Mood <span class="hint">(optional)</span></label>
       <div class="choices" id="p-moods"></div>
     </div>
-    <button class="primary" type="submit">Save day</button>
+    <button class="primary" type="submit">Save Day</button>
     <div id="p-day-message" class="message"></div>
   </form>
 </div>
@@ -736,23 +741,23 @@
   <div class="sheet-head"><h2>Settings</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
   <button type="button" class="menu-option" id="set-camp">
     <svg class="icon"><use href="#i-flag"/></svg>
-    <div><strong id="set-camp-title">Set up a camp</strong><span id="set-camp-detail"></span></div>
+    <div><strong id="set-camp-title">Set Up a Camp</strong><span id="set-camp-detail"></span></div>
   </button>
   <button type="button" class="menu-option" id="set-camp-new" hidden>
     <svg class="icon"><use href="#i-plus"/></svg>
-    <div><strong>Start a new camp</strong><span>Your old camp stays saved</span></div>
+    <div><strong>Start a New Camp</strong><span>Your old camp stays saved</span></div>
   </button>
   <button type="button" class="menu-option" data-open="sheet-check">
     <svg class="icon"><use href="#i-check"/></svg>
-    <div><strong>Weight class and safety check</strong><span>Can I make this weight safely?</span></div>
+    <div><strong>Weight Class and Safety Check</strong><span>Can I Make This Weight Safely?</span></div>
   </button>
   <button type="button" class="menu-option" data-open="sheet-how">
     <svg class="icon"><use href="#i-info"/></svg>
-    <div><strong>How the numbers work</strong><span>Your period, your weight, and the research we use</span></div>
+    <div><strong>How the Numbers Work</strong><span>Your period, your weight, and the research we use</span></div>
   </button>
       <!-- Daily targets drive the fuel rings on Today -->
       <div class="card">
-        <h2>Daily goals</h2>
+        <h2>Daily Goals</h2>
         <p class="hint">Agree these with your coach or dietitian if you have one.</p>
         <div class="row">
           <div class="kcal"><label class="field" for="tg-kcal">Calories</label>
@@ -764,12 +769,12 @@
         </div>
         <div style="height:10px"></div>
         <div style="display:flex;gap:8px">
-          <button type="button" class="small kcal" id="tg-kcal-suggest">Suggest calories</button>
-          <button type="button" class="small" id="tg-protein-suggest">Suggest protein</button>
+          <button type="button" class="small kcal" id="tg-kcal-suggest">Suggest Calories</button>
+          <button type="button" class="small" id="tg-protein-suggest">Suggest Protein</button>
         </div>
         <div id="tg-suggested" class="message"></div>
         <div class="gap"></div>
-        <label class="field">About you <span class="hint">to estimate what your body needs</span></label>
+        <label class="field">About You <span class="hint">to estimate what your body needs</span></label>
         <span class="hint">Height <span class="metric">(cm)</span><span class="imperial">(feet and inches)</span></span>
       <div class="metric"><input type="number" id="tg-height" step="0.1" inputmode="decimal" aria-label="Height in cm" placeholder="165 cm"></div>
       <div class="imperial row">
@@ -778,32 +783,32 @@
       </div>
         <div style="height:10px"></div>
         <div class="row">
-          <div><label class="hint" for="tg-weight">Starting weight <span id="tg-unit-label"></span></label><input type="number" id="tg-weight" step="0.1" inputmode="decimal"></div>
-          <div><label class="hint" for="tg-born">Birth year</label><input type="number" id="tg-born" inputmode="numeric" placeholder="1995"></div>
+          <div><label class="hint" for="tg-weight">Starting Weight <span id="tg-unit-label"></span></label><input type="number" id="tg-weight" step="0.1" inputmode="decimal"></div>
+          <div><label class="hint" for="tg-born">Birth Year</label><input type="number" id="tg-born" inputmode="numeric" placeholder="1995"></div>
         </div>
         <div class="gap"></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:15px">
           <input type="checkbox" id="tg-hide"> Hide calorie numbers everywhere
         </label>
         <div class="gap"></div>
-        <button type="button" class="secondary" id="tg-save">Save goals</button>
+        <button type="button" class="secondary" id="tg-save">Save Goals</button>
         <div id="tg-message" class="message"></div>
       </div>
 
       <div class="card">
         <h2>Units</h2>
-        <label class="field">Height and weight</label>
+        <label class="field">Height and Weight</label>
         <div class="choices" id="u-weight"></div>
         <div class="gap"></div>
         <label class="field">Distance</label>
         <div class="choices" id="u-distance"></div>
       </div>
       <div class="card">
-        <h2>Your data</h2>
+        <h2>Your Data</h2>
         <p class="hint">What is stored, who can see it, and how to download or erase it.</p>
-        <button type="button" class="secondary" data-open="sheet-data">See your data options</button>
+        <button type="button" class="secondary" data-open="sheet-data">See Your Data Options</button>
       </div>
-  <button type="button" class="link" id="logout-btn" style="display:block;margin:20px auto">Sign out</button>
+  <button type="button" class="link" id="logout-btn" style="display:block;margin:20px auto">Sign Out</button>
 </div>
 
 
@@ -811,18 +816,18 @@
      Changed how data is used? Change this text and raise NOTICE_VERSION, so everyone is asked again. -->
 <div class="sheet" id="sheet-data">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2>Your data</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-head"><h2>Your Data</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
   <div class="card">
-    <h2>What is stored</h2>
+    <h2>What Is Stored</h2>
     <p>Your email address, and what you type in: height, birth year, weight, sleep, energy, food, training, periods, symptoms, mood, notes, camps and goals.</p>
     <p>Only your email and the three answers on the first page are required. Everything else is up to you.</p>
   </div>
   <div class="card">
-    <h2>What it is used for</h2>
+    <h2>What It Is Used For</h2>
     <p>To show you your own numbers and check that your weight plan is safe. Sharon also uses it to check how well CornerWork works, such as how often people weigh in and whether its weight predictions were right. It isn't sold, used for ads, or used to train AI. The food and photos you log are not sent to an AI company.</p>
   </div>
   <div class="card">
-    <h2>Who can see it</h2>
+    <h2>Who Can See It</h2>
     <p><strong>Other athletes</strong> can't see anything you log, and neither can your coach.</p>
     <p><strong>Sharon</strong> runs CornerWork and its database, so Sharon is able to see everything in it. Sharon looks at it to fix a problem you report and to check how well the app works.</p>
     <p><strong>Supabase</strong> is the company that stores the database. It is encrypted there and on its way to and from your phone.</p>
@@ -830,25 +835,25 @@
     <p><strong>The email service</strong> that sends your sign-in email sees your email address.</p>
   </div>
   <div class="card">
-    <h2>What CornerWork is not</h2>
+    <h2>What CornerWork Is Not</h2>
     <p>It isn't medical advice, and it's still being tested, so it can be wrong. Stop using the weight plans and talk to a doctor if you become pregnant, feel unwell or lose your period.</p>
   </div>
   <!-- Hidden until someone is past the first page: before that, there is nothing to download -->
   <div class="card" id="data-actions">
     <h2>Download</h2>
     <p>Get a copy of everything you've logged. It opens in Excel, Numbers or Google Sheets.</p>
-    <button type="button" class="secondary" id="data-download">Download my data</button>
+    <button type="button" class="secondary" id="data-download">Download My Data</button>
     <div id="data-message" class="message"></div>
     <div class="gap"></div>
     <h2>Erase</h2>
     <p>This removes your account and everything you've logged, right away. It can't be undone. If the database has automatic backups, those copies are gone within 7 days. Supabase's own sign-in records can last a little longer.</p>
     <p>Can't sign in? Ask Sharon to erase your account for you.</p>
-    <button type="button" class="secondary" id="data-erase">Erase my account</button>
+    <button type="button" class="secondary" id="data-erase">Erase My Account</button>
     <div id="data-sure" hidden>
       <p><strong>Erase everything? Nobody can bring it back, including Sharon.</strong></p>
-      <button type="button" class="primary" id="data-erase-yes">Yes, erase everything</button>
+      <button type="button" class="primary" id="data-erase-yes">Yes, Erase Everything</button>
       <div style="height:10px"></div>
-      <button type="button" class="secondary" id="data-erase-no">Keep my account</button>
+      <button type="button" class="secondary" id="data-erase-no">Keep My Account</button>
     </div>
     <div id="erase-message" class="message"></div>
   </div>
@@ -858,7 +863,7 @@
 <!-- HOW THE NUMBERS WORK: opened from Settings, and ✕ goes back there. The text is in STEP 16. -->
 <div class="sheet" id="sheet-how">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2>How the numbers work</h2><button type="button" class="close-btn" data-open="sheet-settings" aria-label="Back to Settings">✕</button></div>
+  <div class="sheet-head"><h2>How the Numbers Work</h2><button type="button" class="close-btn" data-open="sheet-settings" aria-label="Back to Settings">✕</button></div>
   <div class="how" id="how-text"></div>
 </div>
 
@@ -866,17 +871,17 @@
 <!-- CAMP SETUP: pops up when there is no camp yet, then lives in Settings -->
 <div class="sheet" id="sheet-camp">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2 id="camp-form-title">Set up a camp</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-head"><h2 id="camp-form-title">Set Up a Camp</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
       <form class="card" id="camp-form">
         <p class="hint">One camp = one fight preparation. You can change this later in Settings.</p>
 
-        <label class="field" for="c-name">Camp name <span class="hint">(optional)</span></label>
+        <label class="field" for="c-name">Camp Name <span class="hint">(optional)</span></label>
         <input type="text" id="c-name" placeholder="Spring fight 2027">
         <div class="gap"></div>
         <label class="field">Sport</label>
         <div class="choices" id="c-sport"></div>
         <div class="gap"></div>
-        <label class="field" for="c-start-date">Camp start date</label>
+        <label class="field" for="c-start-date">Camp Start Date</label>
         <input type="date" id="c-start-date" required>
         <div class="gap"></div>
         <label class="field">Weights <span class="hint" id="c-unit-label"></span></label>
@@ -888,37 +893,37 @@
         </div>
         <p class="hint" id="c-weight-note" style="margin:8px 0 0">Starting weight comes from Settings. Change it if you weigh something else now.</p>
         <div class="gap"></div>
-        <label class="field" for="c-weigh-in">Weigh-in date</label>
+        <label class="field" for="c-weigh-in">Weigh-In Date</label>
         <input type="date" id="c-weigh-in" required>
         <div class="gap"></div>
-        <label class="field">Weigh-in type</label>
+        <label class="field">Weigh-In Type</label>
         <div class="choices" id="c-weigh-type"></div>
         <div class="gap"></div>
-        <label class="field" for="c-fight">Fight date <span class="hint">(optional)</span></label>
+        <label class="field" for="c-fight">Fight Date <span class="hint">(optional)</span></label>
         <input type="date" id="c-fight">
         <div class="gap"></div>
-        <button class="primary" type="submit">Save camp</button>
+        <button class="primary" type="submit">Save Camp</button>
         <div id="camp-message" class="message"></div>
         <div id="camp-refusal"></div>
       </form>
 
-  <button type="button" class="link" id="camp-later" data-close style="display:block;margin:4px auto 20px">No fight yet, not now</button>
+  <button type="button" class="link" id="camp-later" data-close style="display:block;margin:4px auto 20px">No Fight Yet, Not Now</button>
 </div>
 
 
 <!-- THE WEIGHT CHECK: works with or without a camp -->
 <div class="sheet" id="sheet-check">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2>Weight check</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-head"><h2>Weight Check</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
       <form class="card" id="check-form">
-        <h2>Can I make this weight safely?</h2>
-        <label class="field" for="w-limit">Class limit <span class="hint" id="w-unit-label"></span></label>
+        <h2>Can I Make This Weight Safely?</h2>
+        <label class="field" for="w-limit">Class Limit <span class="hint" id="w-unit-label"></span></label>
         <input type="number" id="w-limit" step="0.1" inputmode="decimal" required>
         <div class="gap"></div>
-        <label class="field" for="w-date">Weigh-in date <span class="hint">(leave empty if no fight yet)</span></label>
+        <label class="field" for="w-date">Weigh-In Date <span class="hint">(leave empty if no fight yet)</span></label>
         <input type="date" id="w-date">
         <div class="gap"></div>
-        <label class="field">Weigh-in type</label>
+        <label class="field">Weigh-In Type</label>
         <div class="choices" id="w-type"></div>
         <div class="gap"></div>
         <button class="primary" type="submit">Check</button>
@@ -937,7 +942,7 @@
     <div class="choices" id="x-range"></div>
     <div id="x-chart" style="margin-top:14px"></div>
     <p class="hint" id="x-picked" style="margin-bottom:0"></p>
-    <button type="button" class="link" id="x-edit" style="margin-top:8px" hidden>Edit this day</button>
+    <button type="button" class="link" id="x-edit" style="margin-top:8px" hidden>Edit This Day</button>
   </div>
   <div class="card"><div class="stat-grid" id="trend-stats"></div></div>
   <p class="hint">Judge progress by the 7-day average, not a single morning. It smooths out salt, water and some of your cycle.</p>
@@ -947,7 +952,7 @@
 <!-- ONE DAY: everything logged, to fix or delete -->
 <div class="sheet" id="sheet-day">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2>Edit a day</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
+  <div class="sheet-head"><h2>Edit a Day</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
   <div class="card">
     <label class="field" for="d-date">Day</label>
     <input type="date" id="d-date">
@@ -985,7 +990,7 @@
 
   <!-- WAY 2 + 3: describe it for the AI, or type the numbers -->
   <form class="card" id="food-form">
-    <h2 id="food-form-title">Add food</h2>
+    <h2 id="food-form-title">Add Food</h2>
     <label class="field" for="f-description">What did you eat?</label>
     <textarea id="f-description" placeholder="2 eggs, 1 slice sourdough, half an avocado"></textarea>
     <div class="gap"></div>
@@ -1009,7 +1014,7 @@
       <input type="checkbox" id="f-save-fav"> Also save as a favorite
     </label>
     <div class="gap"></div>
-    <button class="primary" type="submit" id="food-submit">Log food</button>
+    <button class="primary" type="submit" id="food-submit">Log Food</button>
     <div id="food-message" class="message"></div>
   </form>
 
@@ -1017,7 +1022,7 @@
     <h2>Logged</h2>
     <div id="f-entries"><span class="hint">Nothing logged yet.</span></div>
     <div class="gap"></div>
-    <button type="button" class="secondary" id="f-complete">That's everything I ate</button>
+    <button type="button" class="secondary" id="f-complete">That's Everything I Ate</button>
     <p class="hint" style="margin-bottom:0">Tap when you're done for the day. Days without it don't count for or against you.</p>
   </div>
 </div>
@@ -1035,7 +1040,7 @@
       <div style="flex:0 0 auto"><label class="field">When</label><div class="choices" id="s-time"></div></div>
     </div>
     <div class="gap"></div>
-    <label class="field">Type of session</label>
+    <label class="field">Type of Session</label>
     <div class="choices" id="s-category"></div>
   </div>
 
@@ -1053,7 +1058,7 @@
   </div>
 
   <div class="card" id="group-run" hidden>
-    <label class="field">Run type</label>
+    <label class="field">Run Type</label>
     <div class="choices" id="s-run-type"></div>
     <div class="gap"></div>
     <label class="field" for="s-distance">Distance <span class="hint" id="s-distance-unit-label"></span></label>
@@ -1097,7 +1102,7 @@
     <textarea id="s-notes" placeholder="Flat in round 3, great timing on the jab..."></textarea>
   </div>
 
-  <button class="primary" type="submit">Save session</button>
+  <button class="primary" type="submit">Save Session</button>
   <div id="session-message" class="message"></div>
 </form>
 
@@ -1441,7 +1446,7 @@ document.querySelectorAll("nav.tabbar button").forEach(function (b) {
 });
 
 // Open one sheet (closing any other first).
-let returnToDay = null;   // set while fixing something from the "Edit a day" panel
+let returnToDay = null;   // set while fixing something from the "Edit a Day" panel
 
 // Open a panel. "date" is the day to log or fix; without it, today.
 function openSheet(id, date) {
@@ -1464,7 +1469,7 @@ function closeSheets() {
   document.querySelectorAll(".sheet.open").forEach(function (s) { s.classList.remove("open"); });
   $("backdrop").classList.remove("open");
   document.body.style.overflow = "";
-  // Came from "Edit a day"? Go back there, like a back button.
+  // Came from "Edit a Day"? Go back there, like a back button.
   if (returnToDay) { const date = returnToDay; returnToDay = null; openDay(date); return; }
   if (!document.querySelector('[data-view="trends"]').hidden) loadTrends();
   if (!document.querySelector('[data-view="camp"]').hidden) loadCampView();
@@ -1478,6 +1483,7 @@ document.querySelectorAll("[data-open]").forEach(function (b) {
 // Today's cards open the matching sheet.
 $("t-log").addEventListener("click", function () { openSheet("sheet-menu"); });
 $("t-weight-card").addEventListener("click", function () { openSheet("sheet-morning"); });
+$("t-progress").addEventListener("click", function () { switchTab("camp"); });
 $("t-fuel").addEventListener("click", function () { openSheet("sheet-food"); });
 $("t-training").addEventListener("click", function () { openSheet("sheet-train"); });
 $("t-sleep").addEventListener("click", function () { openSheet("sheet-morning"); });
@@ -1555,7 +1561,7 @@ $("code-again").addEventListener("click", function () {
 showCodeForm();
 $("logout-btn").addEventListener("click", async function () { await db.auth.signOut(); });
 
-// Show one of three: sign in, "About you", or the app itself.
+// Show one of three: sign in, "About You", or the app itself.
 let profileReady = false;   // true once we know what she has filled in
 function showView() {
   const ask = profileReady && aboutMissing();
@@ -1600,7 +1606,7 @@ async function loadToday() {
   if (!currentUser) return;
   const today = todayLocal();
   const daysLeft = campIsOn() && currentCamp.weigh_in_date ? daysBetween(today, currentCamp.weigh_in_date) : null;
-  $("t-title").textContent = daysLeft === null ? "Today" : daysLeft === 0 ? "Weigh-in is today" : daysLeft + (daysLeft === 1 ? " day" : " days") + " to weigh-in";
+  $("t-title").textContent = daysLeft === null ? "Today" : daysLeft === 0 ? "Weigh-In Is Today" : daysLeft + (daysLeft === 1 ? " Day" : " Days") + " to Weigh-In";
   $("t-date").textContent = parseDate(today).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   loadPeriodCard();
@@ -1620,10 +1626,12 @@ async function loadToday() {
   const checkedIn = !!todayRow && todayRow.weight_kg !== null;   // a day with only symptoms logged doesn't count
   $("t-weight").innerHTML = latestWeightKg === null ? "–" : kgToUnit(latestWeightKg).toFixed(1) + " <small>" + weightUnit() + "</small>";
   $("t-weight-when").textContent = latestWeightKg === null ? "No weigh-ins yet" : checkedIn ? "Weight this morning" : "Weight, " + prettyDate(withWeight[0].date);
-  $("t-checkin-cta").textContent = checkedIn ? "Edit" : "Weigh in";
+  $("t-checkin-cta").textContent = checkedIn ? "Edit" : "Weigh In";
   $("t-checkin-cta").classList.toggle("done", checkedIn);
   $("t-trend").textContent = weeklyTrendText(withWeight);
-  $("t-line").innerHTML = todayLine(withWeight.slice().reverse());
+  const progress = homeProgressHtml(withWeight);
+  $("t-progress").hidden = !progress;
+  $("t-progress").innerHTML = progress;
 
   // --- Sleep average and recovery note ---
   const sleep = weekAverage(rows, "sleep_hours");
@@ -1640,7 +1648,7 @@ async function loadToday() {
   $("t-fast-loss").classList.toggle("bad", paceLevel(weeklyLoss) === "too_fast");
   const note = recoveryNote(sleep, trainingDays, weeklyLoss, weekAverage(rows, "energy"));
   $("t-recovery").hidden = !note;
-  $("t-recovery").innerHTML = note ? '<summary>Recovery looks low</summary><p class="hint" style="margin-bottom:0">' + note + '</p>' : "";
+  $("t-recovery").innerHTML = note ? '<summary>Recovery Looks Low</summary><p class="hint" style="margin-bottom:0">' + note + '</p>' : "";
 
   // --- Food ---
   const foods = food.data || [], ate = foods.filter(function (f) { return f.date === today; });
@@ -1668,17 +1676,27 @@ async function loadToday() {
   }).join("");
 }
 
-// The weight line on Today: the 7-day average over the last 6 weeks, edge to edge.
-function todayLine(weights) {
-  const points = averagePoints(weights).filter(function (p) { return p.date >= daysAgo(41); });
-  if (points.length < 4) return "";
-  const values = points.map(function (p) { return p.value; });
-  const high = Math.max.apply(null, values), range = Math.max(high - Math.min.apply(null, values), 1);   // at least 1 kg tall, so a steady week looks steady
-  const spot = function (p) { return [(daysBetween(daysAgo(41), p.date) / 41 * 380).toFixed(1), (8 + (high - p.value) / range * 64).toFixed(1)]; };
-  const last = spot(points[points.length - 1]);
-  return '<svg class="today-line" viewBox="0 0 390 80" role="img" aria-label="Your 7-day average weight over the last 6 weeks">' +
-    '<polyline fill="none" stroke="var(--c-weight)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + points.map(spot).join(" ") + '"/>' +
-    '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4.5" fill="var(--c-weight)"/></svg>';
+// GOAL: give today's weight some context. How far to go, and is she where the plan says?
+// Uses the 7-day average. Returns "" when there is nothing useful to say yet.
+function homeProgressHtml(weights) {
+  const avgKg = sevenDayAverage(weights, 0), camp = currentCamp;
+  if (avgKg === null || tooLow(avgKg)) return "";
+  if (campIsOn() && camp.weigh_in_date) {
+    const plan = camp.goal_weight_kg && !tooLow(Number(camp.goal_weight_kg)) ? planProgress(camp, avgKg, todayLocal()) : null;
+    if (!plan) return "";
+    const words = {
+      there:   "You're at the weight you need. Hold steady and eat well.",
+      on_plan: "You're on plan.",
+      behind:  "You're a little behind the plan. Don't skip meals to catch up.",
+      ahead:   "You're ahead of the plan, so there's no need to go faster."
+    }[plan.status];
+    return barHtml(plan.done, plan.planned, "Started at " + formatWeightShort(Number(camp.start_weight_kg)), "Aim for " + formatWeightShort(plan.targetKg)) +
+      '<span class="hint">' + "Your 7-day average is " + formatWeightShort(avgKg) + (plan.status === "there" ? ". " : ", " + formatWeightShort(avgKg - plan.targetKg) + " to go. ") + words + '</span>';
+  }
+  if (classLimitKg === null || tooLow(classLimitKg)) return "";
+  const topKg = classLimitKg * (1 + HOLDING_RANGE);
+  return '<span class="hint">Between camps, aim for a 7-day average of ' + formatWeightShort(topKg) + " or less. Yours is " + formatWeightShort(avgKg) +
+    (avgKg <= topKg ? "." : ", so there's a bit to lose. No rush.") + '</span>';
 }
 
 // One day as a list: training, then food, then the morning weigh-in (newest first).
@@ -1821,7 +1839,7 @@ $("sheet-morning").addEventListener("submit", async function (event) {
   event.preventDefault();
   // Never save an old weight as today's by accident
   if (!weightConfirmed) {
-    showMessage("morning-message", "Is that today's weight? Scroll, type, or tap \"Same as last time\". Didn't weigh in? Clear the number.", "error");
+    showMessage("morning-message", "Is that today's weight? Scroll, type, or tap \"Same as Last Time\". Didn't weigh in? Clear the number.", "error");
     return;
   }
   // Only the answers on this screen. Period, symptoms and mood for the same day stay as they are.
@@ -1907,13 +1925,13 @@ document.querySelectorAll("[data-period-answer]").forEach(function (b) {
 
 async function preparePeriod() {
   showMessage("p-message", "", "ok");
-  $("p-delete").textContent = "Logged by mistake";
+  $("p-delete").textContent = "Logged by Mistake";
   prepareDay();
   await loadPeriods();
   showPeriodForm(openPeriod());
 }
 
-// Show either "Period started" (nothing open) or the open period with its dates.
+// Show either "Period Started" (nothing open) or the open period with its dates.
 function showPeriodForm(p) {
   editingPeriod = p;
   $("p-start").value = p ? p.start_date : todayLocal();
@@ -1924,9 +1942,9 @@ function showPeriodForm(p) {
   $("p-open-links").hidden = !p;
   $("p-going").hidden = !!(p && p.end_date);
   renderPastPeriods();
-  $("p-end-btn").textContent = p && p.end_date ? "Save dates" : "Period ended";
+  $("p-end-btn").textContent = p && p.end_date ? "Save Dates" : "Period Ended";
   $("p-status").textContent = p
-    ? (p.end_date ? "Change either date, then save." : "When it's over, pick the last day and tap Period ended. The days between fill in by themselves.")
+    ? (p.end_date ? "Change either date, then save." : "When it's over, pick the last day and tap Period Ended. The days between fill in by themselves.")
     : "Tap once when it starts and once when it ends.";
 }
 
@@ -1971,14 +1989,14 @@ $("p-going").addEventListener("click", function () {
 $("p-delete").addEventListener("click", function () {
   // First tap asks, second tap removes
   if ($("p-delete").textContent !== "Tap again to remove") { $("p-delete").textContent = "Tap again to remove"; return; }
-  $("p-delete").textContent = "Logged by mistake";
+  $("p-delete").textContent = "Logged by Mistake";
   savePeriod(db.from("periods").delete().eq("id", editingPeriod.id), "Removed");
 });
 
 // The last few periods, each with an Edit button
 function renderPastPeriods() {
   const past = periods.filter(function (p) { return p.end_date && p !== editingPeriod; }).slice(0, 6);
-  $("p-past").innerHTML = (past.length ? '<label class="field">Past periods</label>' : "") + past.map(function (p) {
+  $("p-past").innerHTML = (past.length ? '<label class="field">Past Periods</label>' : "") + past.map(function (p) {
     return '<div class="entry"><div>' + prettyDate(p.start_date) + ' to ' + prettyDate(p.end_date) + '</div>' +
            '<button type="button" class="link" data-edit-period="' + p.id + '">Edit</button></div>';
   }).join("");
@@ -2022,7 +2040,7 @@ $("p-day-form").addEventListener("submit", async function (event) {
   if (["light", "medium", "heavy"].includes(flow) && !isPeriodDay(date) && !openPeriod()) {
     toast("Day saved ✓");
     $("p-start").value = date;
-    showMessage("p-message", "Did your period start? Check the first day, then tap Period started.", "ok");
+    showMessage("p-message", "Did your period start? Check the first day, then tap Period Started.", "ok");
     $("sheet-period").scrollTop = 0;
     return;
   }
@@ -2078,7 +2096,7 @@ function foodDetail(e) {
 let foodComplete = false;
 function showFoodComplete(yes) {
   foodComplete = yes;
-  $("f-complete").textContent = yes ? "Day complete ✓ (tap to undo)" : "That's everything I ate";
+  $("f-complete").textContent = yes ? "Day complete ✓ (tap to undo)" : "That's Everything I Ate";
 }
 $("f-complete").addEventListener("click", async function () {
   const row = { user_id: currentUser.id, date: $("f-date").value, food_complete: !foodComplete };
@@ -2094,16 +2112,16 @@ function startEditingFood(e) {
   $("f-calories").value = e.calories ?? "";
   $("f-protein").value = e.protein_g ?? "";
   setChoice("f-meal", e.meal);
-  $("food-form-title").textContent = "Edit food";
-  $("food-submit").textContent = "Save changes";
+  $("food-form-title").textContent = "Edit Food";
+  $("food-submit").textContent = "Save Changes";
   $("food-form").scrollIntoView();
 }
 function stopEditingFood() {
   if (!editingFood) return;
   editingFood = null;
   ["f-description", "f-calories", "f-protein"].forEach(function (id) { $(id).value = ""; });
-  $("food-form-title").textContent = "Add food";
-  $("food-submit").textContent = "Log food";
+  $("food-form-title").textContent = "Add Food";
+  $("food-submit").textContent = "Log Food";
 }
 
 async function loadFavorites() {
@@ -2362,7 +2380,7 @@ $("sheet-train").addEventListener("submit", async function (event) {
   loadToday();
 });
 
-// Readable text for a session, used on Today and in "Edit a day".
+// Readable text for a session, used on Today and in "Edit a Day".
 function sessionTitle(s) {
   if (s.category === "combat") return labelFor(SPORTS, s.sport) + " · " + (s.minutes || "–") + " min";
   if (s.category === "run") {
@@ -2549,7 +2567,7 @@ function barHtml(done, planned, left, right) {
   const pct = function (share) { return (share * 100).toFixed(1) + "%"; };
   return '<div class="bar"><div class="fill early" style="width:' + pct(done) + '"></div>' +
          '<div class="fill" style="width:' + pct(Math.min(done, planned)) + '"></div>' +
-         '<div class="mark" data-label="plan today" style="left:' + pct(planned) + '"></div></div><div class="bar-ends"><span>' + left + '</span><span>' + right + '</span></div>';
+         '<div class="mark' + (planned < 0.12 ? " at-start" : planned > 0.88 ? " at-end" : "") + '" data-label="plan today" style="left:' + pct(planned) + '"></div></div><div class="bar-ends"><span>' + left + '</span><span>' + right + '</span></div>';
 }
 
 async function renderMakingWeight(rows) {
@@ -2558,12 +2576,12 @@ async function renderMakingWeight(rows) {
   box.hidden = !inCamp && classLimitKg === null;
   if (box.hidden) return;
   if (avgKg === null) {
-    box.innerHTML = '<h2>Making weight</h2><p class="hint" style="margin-bottom:0">Weigh in on at least 3 mornings this week to see where you are.</p>';
+    box.innerHTML = '<h2>Making Weight</h2><p class="hint" style="margin-bottom:0">Weigh in on at least 3 mornings this week to see where you are.</p>';
     return;
   }
-  if (!inCamp) { box.innerHTML = '<h2>Between camps</h2>' + holdingRangeHtml(avgKg, classLimitKg); return; }
+  if (!inCamp) { box.innerHTML = '<h2>Between Camps</h2>' + holdingRangeHtml(avgKg, classLimitKg); return; }
 
-  if (tooLow(Number(camp.goal_weight_kg)) || tooLow(avgKg)) { box.innerHTML = '<h2>Making weight</h2>' + tooLowHtml(avgKg); return; }
+  if (tooLow(Number(camp.goal_weight_kg)) || tooLow(avgKg)) { box.innerHTML = '<h2>Making Weight</h2>' + tooLowHtml(avgKg); return; }
 
   const days = daysBetween(todayLocal(), camp.weigh_in_date);
   const check = checkWeight(avgKg, recentPace(rows), Number(camp.goal_weight_kg), days, camp.weigh_in_type);
@@ -2575,7 +2593,7 @@ async function renderMakingWeight(rows) {
     behind:  "You're a little behind the plan. Don't skip meals to catch up. See your options in Camp.",
     ahead:   "You're ahead of the plan. No need to go faster: eat enough, and let it come down slowly."
   };
-  box.innerHTML = '<div class="topbar"><h2 style="margin:0">Making weight</h2><span class="hint">' + days + ' days to go</span></div>' +
+  box.innerHTML = '<div class="topbar"><h2 style="margin:0">Making Weight</h2><span class="hint">' + days + ' days to go</span></div>' +
     (plan ? barHtml(plan.done, plan.planned, formatWeightShort(Number(camp.start_weight_kg)), formatWeightShort(plan.targetKg)) : "") +
     verdictHtml(check.answer, recentPace(rows)) +
     '<p class="hint" style="margin-bottom:0">7-day average: ' + formatWeightShort(avgKg) + '. ' + (avgKg <= check.targetKg ? words.there : plan ? words[plan.status] : "") + '</p>';
@@ -2646,7 +2664,7 @@ function renderWeek(week) {
     return '<div class="week-row"><strong>' + name + (goal && g.known ? ': met ' + g.met + ' of ' + g.known + (g.known === 1 ? ' day' : ' days') : '') + '</strong>' +
       '<div class="dots">' + g.dots.map(function (d) { return '<i class="' + d + '"></i>'; }).join("") + '</div><p>' + text + '</p></div>';
   };
-  const noFood = "Tap \"That's everything I ate\" in Food when you finish a day.";
+  const noFood = "Tap \"That's Everything I Ate\" in Food when you finish a day.";
   $("r-week").innerHTML =
     row("Protein", "protein", goals.protein, true, "Low on most days. More protein protects your muscle while you cut.", noFood) +
     (goals.hideKcal ? "" : row("Calories", "kcal", goals.kcal, true, "Under your goal on most days. Eating less than planned costs strength and recovery.", noFood)) +
@@ -2827,7 +2845,7 @@ async function showFuelNote(boxId, onlyWhenLow) {
   const round = function (n) { return (Math.ceil(n / 50) * 50).toLocaleString(); };
   const text = {
     about_you: "Log your weight, and add your height and birth year in Settings, to check you're eating enough for your training.",
-    more_days: "Tap \"That's everything I ate\" on at least 4 days in a week to check you're eating enough for your training.",
+    more_days: "Tap \"That's Everything I Ate\" on at least 4 days in a week to check you're eating enough for your training.",
     fine:      check.lowDays >= 2 ? "Low on " + check.lowDays + " of " + check.known + " fully logged days. Not a pattern yet, but keep an eye on it."
                              : "No sign of eating too little for your training this week."
   }[check.status] ||
@@ -2837,7 +2855,7 @@ async function showFuelNote(boxId, onlyWhenLow) {
     // Meeting a goal that is itself too low would still be too little
     (goals.kcal && goals.kcal < check.floor ? " Your calorie goal is also too low for this much training. Tap Suggest in Settings for a new one." : "") +
     (check.belowResting ? " This is less than your body needs just to rest. If eating more feels hard, please talk to a doctor or dietitian." : "");
-  $(boxId).innerHTML = '<h2>' + (check.status === "low" ? "You need more fuel" : "Fuel check") + '</h2>' + (onlyWhenLow || !check.marks ? "" : gaugeHtml(check)) + '<p class="hint" style="margin-bottom:0">' + text + '</p>' +
+  $(boxId).innerHTML = '<h2>' + (check.status === "low" ? "You Need More Fuel" : "Fuel Check") + '</h2>' + (onlyWhenLow || !check.marks ? "" : gaugeHtml(check)) + '<p class="hint" style="margin-bottom:0">' + text + '</p>' +
     // Say where the estimate comes from, so she knows how far to trust it
     (onlyWhenLow || !check.burn ? "" : '<p class="hint" style="margin:8px 0 0">' +
       (goals.hideKcal ? "" : "Estimated burn: about " + round(check.burn) + " kcal a day. ") +
@@ -2887,18 +2905,18 @@ async function loadDay() {
   };
   const line = function (text) { return '<p class="hint" style="margin:8px 0 0">' + text + '</p>'; };
   $("d-body").innerHTML =
-    card("Morning check-in", "sheet-morning", morning || c.notes ? "Edit" : "Add", (morning || !c.notes ? line(morning || "Nothing logged.") : "") + note(c.notes)) +
+    card("Morning Check-In", "sheet-morning", morning || c.notes ? "Edit" : "Add", (morning || !c.notes ? line(morning || "Nothing logged.") : "") + note(c.notes)) +
     card("Food", "sheet-food", food.data.length ? "Edit" : "Add",
       line((food.data.length ? "" : "Nothing logged. ") + (c.food_complete ? "Day marked complete." : "Not marked complete.")) +
       food.data.map(function (e) {
         return '<div class="entry"><div>' + escapeHtml(e.description || "Food") + '<br><span>' + foodDetail(e) + '</span></div></div>';
       }).join("")) +
-    card("Training &amp; recovery", "sheet-train", "Add", sessions.data.length ? sessions.data.map(function (s) {
+    card("Training &amp; Recovery", "sheet-train", "Add", sessions.data.length ? sessions.data.map(function (s) {
         return '<div class="entry"><div>' + sessionTitle(s) + '<br><span>' + sessionDetail(s) + '</span>' + note(s.notes) + '</div>' +
                '<div style="white-space:nowrap"><button type="button" class="small" data-edit-session="' + s.id + '">Edit</button> ' +
                '<button type="button" class="small" data-delete-session="' + s.id + '">Remove</button></div></div>';
       }).join("") : line("Nothing logged.")) +
-    card("Period &amp; symptoms", "sheet-period", feel ? "Edit" : "Add", line(escapeHtml(feel) || "Nothing logged."));
+    card("Period &amp; Symptoms", "sheet-period", feel ? "Edit" : "Add", line(escapeHtml(feel) || "Nothing logged."));
 }
 
 $("d-body").addEventListener("click", async function (event) {
@@ -2985,7 +3003,7 @@ function fastLossHtml(pace, chosen) {
     ? amount + "Some of it can be water, but eat a little more today, like a snack with carbs and protein after training."
     : amount + "This costs muscle and power. Eat more from today, like an extra meal or two snacks, and make your next session an easy one. " +
       "If you feel dizzy or unwell, or you aren't trying to lose weight, see a doctor.";
-  return '<h2>' + (level === "fast" ? "You're losing weight a bit fast" : "You're losing weight too fast") + '</h2>' +
+  return '<h2>' + (level === "fast" ? "You're Losing Weight a Bit Fast" : "You're Losing Weight Too Fast") + '</h2>' +
          '<p style="margin:0">' + text + '</p><p class="hint" style="margin-bottom:0">This stays here until your pace slows down.</p>';
 }
 // One line for the Camp screen, under the progress bar
@@ -3192,7 +3210,7 @@ function fillCampForm(camp) {
   $("c-weigh-in").value = camp ? (camp.weigh_in_date || "") : "";
   setChoice("c-weigh-type", camp ? camp.weigh_in_type : null);
   $("c-fight").value = camp ? (camp.fight_date || "") : "";
-  $("camp-form-title").textContent = camp ? "Edit your camp" : "Set up a camp";
+  $("camp-form-title").textContent = camp ? "Edit Your Camp" : "Set Up a Camp";
   $("camp-later").hidden = !!camp;
   $("camp-refusal").innerHTML = "";
   showMessage("camp-message", "", "ok");
@@ -3210,7 +3228,7 @@ function promptForCamp() {
 function prepareSettings() {
   const on = campIsOn();
   loadTargets();
-  $("set-camp-title").textContent = on ? "Edit your camp" : "Set up a camp";
+  $("set-camp-title").textContent = on ? "Edit Your Camp" : "Set Up a Camp";
   $("set-camp-detail").textContent = on ? campName(currentCamp) + (currentCamp.weigh_in_date ? ", weigh-in " + prettyDate(currentCamp.weigh_in_date) : "") : "Sport, weights and dates";
   $("set-camp-new").hidden = !on;
 }
@@ -3313,7 +3331,7 @@ async function renderCampSummary() {
 
 // GOAL: some fighters need a faster cut, so it's their call. Say what it can cost once, then respect the choice.
 function paceChoiceHtml(check, faster) {
-  return '<div class="gap"></div><label class="field">Your pace</label><div class="choices" id="camp-pace"></div>' +
+  return '<div class="gap"></div><label class="field">Your Pace</label><div class="choices" id="camp-pace"></div>' +
     '<p class="hint" style="margin:8px 0 0">' + (faster
       ? "You chose the faster pace. Keep protein high, and switch back any time."
       : "Up to 1% a week is the safer pace. Your date needs " + percent(check.needed) + ". Going faster can cost strength, muscle and energy, so keep it to a short stretch.") + '</p>' +
@@ -3360,7 +3378,7 @@ async function loadCalendar() {
     db.from("daily_checkins").select("date, notes").gte("date", from)
   ]);
   if (camp !== currentCamp) return;   // the camp changed while this was loading
-  $("k-title").textContent = inCamp ? "Your camp so far" : "Last 6 weeks";
+  $("k-title").textContent = inCamp ? "Your camp so far" : "Last 6 Weeks";
   if (sessions.error || checkins.error) { $("k-weeks").innerHTML = '<p class="hint">Could not load. Try again.</p>'; return; }
 
   calendarDays = {};
@@ -3404,7 +3422,7 @@ function showCalendarDay() {
   document.querySelectorAll("[data-cal]").forEach(function (b) { b.classList.toggle("picked", b.dataset.cal === calendarPicked); });
   if (!day) { $("k-day").innerHTML = '<p class="hint" style="margin:12px 0 0">Tap a day to see what you logged.</p>'; return; }
   $("k-day").innerHTML = '<div class="topbar" style="margin-top:14px"><strong>' + prettyDate(calendarPicked) + '</strong>' +
-    '<button type="button" class="link" id="k-edit">Edit this day</button></div>' +
+    '<button type="button" class="link" id="k-edit">Edit This Day</button></div>' +
     (day.sessions.map(function (s) { return '<p style="margin:6px 0 0;font-size:15px">' + sessionTitle(s) + '</p>'; }).join("") || '<p class="hint" style="margin:6px 0 0">No training or recovery logged.</p>') +
     day.notes.map(function (n) { return '<p class="hint" style="margin:6px 0 0">Note: ' + escapeHtml(n) + '</p>'; }).join("");
   $("k-edit").addEventListener("click", function () { openDay(calendarPicked); });
@@ -3546,7 +3564,7 @@ $("data-erase-yes").addEventListener("click", async function () {
 });
 // Start the page fresh, so nothing of hers is left on the screen
 function showErased() {
-  document.body.innerHTML = '<main><h1>Your account is erased</h1><p>Everything you logged is gone. Thank you for trying CornerWork.</p></main>';
+  document.body.innerHTML = '<main><h1>Your Account Is Erased</h1><p>Everything you logged is gone. Thank you for trying CornerWork.</p></main>';
 }
 
 // ----- Daily goals -----
@@ -3590,12 +3608,12 @@ $("tg-kcal-suggest").addEventListener("click", async function () {
     (fuel.week.trainingDays ? "Based on the training you logged in the last 7 days. Tap Suggest again when your training changes."
                             : "No training is logged in the last 7 days, so this is for a week off. Log your sessions, then tap Suggest again.") +
     (plan.needed > MAX_WEEKLY ? " Your weigh-in date needs a faster loss than is safe. See your options in Camp." : "") +
-    " The middle is filled in above. Tap Save goals to keep it.", "ok");
+    " The middle is filled in above. Tap Save Goals to keep it.", "ok");
 });
 $("tg-protein-suggest").addEventListener("click", function () {
   if (!bodyWeightKg()) { showMessage("tg-suggested", "Log a morning weight first.", "error"); return; }
   $("tg-protein").value = Math.round(bodyWeightKg() * 2);
-  showMessage("tg-suggested", "Protein is set to 2 g per kg of your latest weight. Tap Save goals to keep it.", "ok");
+  showMessage("tg-suggested", "Protein is set to 2 g per kg of your latest weight. Tap Save Goals to keep it.", "ok");
 });
 $("tg-save").addEventListener("click", async function () {
   const whole = function (id) { const n = toNumber($(id).value); return n === null ? null : Math.round(n); };
@@ -3644,6 +3662,7 @@ function howSections() {
   const kcal = function (n) { return (Math.round(n / 10) * 10).toLocaleString() + " kcal"; };
   const both = formatWeight;   // always metric and imperial, with your own unit first
   const p = function (text) { return "<p>" + text + "</p>"; };
+  const name = function (text) { return "<strong>" + text + "</strong>"; };   // the name of a button, screen or answer
   const hideable = function (text) { return '<div class="kcal">' + text + "</div>"; };   // gone when calories are hidden
 
   // Two made-up athletes. The app's own code works out their numbers.
@@ -3656,43 +3675,43 @@ function howSections() {
   };
 
   return [
-    ["Your period and the scale",
+    ["Your Period and the Scale",
       p("The scale often goes up around your period, and most of that is water. In a study of 42 women, weight was about 0.45 kg (1 lb) higher on the first day of bleeding than about a week later. If you mistake that for fat in the middle of a cut, you might eat less when you didn't need to.") +
-      p("So we compare this week with 4 weeks ago to find your pace. That's close to one cycle, which means you're usually at about the same point both times. If your cycles are much shorter or longer, it's a rougher match. We also leave " + both(CYCLE_ROOM_KG) + " spare in every weight plan, in case your weigh-in falls on a heavier week.") +
-      p("The days of your period are marked on your weight chart. After a couple of cycles you can see what your own body tends to do.") +
-      p("The spare room is the same for everyone for now, whether or not you use birth control or get a period. It doesn't move with the dates you log yet.")],
+      p("So we compare this week with 4 weeks ago to find your pace. That's close to one cycle, which means you're usually at about the same point both times. If your cycles are much shorter or longer, it's a rougher match. We also plan for you to be " + both(CYCLE_ROOM_KG) + " lighter than you need to be, in case you're holding water from your period on weigh-in day. We call that your water buffer.") +
+      p("The days of your period are marked on the weight chart in " + name("Trends") + ". After a couple of cycles you can see what your own body tends to do.") +
+      p("The water buffer is the same size for everyone for now, whether or not you use birth control or get a period. It doesn't change with the dates you log yet.")],
 
-    ["Training and eating around your period",
+    ["Training and Eating Around Your Period",
       p("Train how you feel. A 2026 review of women's training found that cycle phase makes little or no difference to strength, speed or endurance, and that planning your training around it has no advantage. Cramps and bad sleep are another matter, so take an easier day if you need one.") +
       p("Your body may burn slightly more in the second half of your cycle. It's a small change, so your food goals stay the same all month.") +
       hideable(p("The review puts it at about 30 to 120 kcal a day. If you're cutting and feel hungrier before your period, the top of your suggested range covers most of that."))],
 
-    ["Your weight and trend",
+    ["Your Weight and Trend",
       p("A salty dinner can show up on the scale the next morning. That's why we use your average over 7 days, with at least 3 weigh-ins. When the app says you're down on last week, it has compared that average with the one from the week before.")],
 
-    ["Can I make this weight?",
-      p("We start with your class limit and take off the " + both(CYCLE_ROOM_KG) + " of spare room. If you weigh in the day before, we count on up to " + pct(FIGHT_WEEK_CUT.day_before) + " coming off in fight week. For a same-day weigh-in we don't count on any, because you'd have too little time to recover.") +
+    ["Can I Make This Weight?",
+      p("We start with your class limit and take off the water buffer of " + both(CYCLE_ROOM_KG) + ". If you weigh in the day before, we count on up to " + pct(FIGHT_WEEK_CUT.day_before) + " coming off in fight week. For a same-day weigh-in we don't count on any, because you'd have too little time to recover.") +
       p("Say you weigh " + both(start) + " and fight at " + both(limit) + ", with a day-before weigh-in 10 weeks away. You'd need to be at " + both(cut.targetKg) + " by fight week, so you'd have to lose about " + pct(cut.needed) + " of your weight a week.") +
-      "<ul><li>On track means you need " + pct(SAFE_WEEKLY) + " a week or less, and your current pace gets you there.</li>" +
-      "<li>Tight means you need " + pct(SAFE_WEEKLY) + " to " + pct(MAX_WEEKLY) + ", or your pace is too slow for the date. You also get this answer if you couldn't lose that fast and still eat enough to train.</li>" +
-      "<li>Not safely means you'd need more than " + pct(MAX_WEEKLY) + ". We won't save that plan, but we'll show you a later date or a higher class that would work.</li></ul>" +
+      "<ul><li>" + name("On track") + " means you need " + pct(SAFE_WEEKLY) + " a week or less, and your current pace gets you there.</li>" +
+      "<li>" + name("Tight") + " means you need " + pct(SAFE_WEEKLY) + " to " + pct(MAX_WEEKLY) + ", or your pace is too slow for the date. You also get this answer if you couldn't lose that fast and still eat enough to train.</li>" +
+      "<li>" + name("Not safely") + " means you'd need more than " + pct(MAX_WEEKLY) + ". We won't save that plan, but we'll show you a later date or a higher class that would work.</li></ul>" +
       p("Until we have 4 weeks of your weigh-ins, we assume you'll lose " + pct(STEADY_WEEKLY) + " a week. Your result is a range because nobody loses weight at exactly the same speed every week.")],
 
-    ["How fast is too fast",
+    ["How Fast Is Too Fast",
       p("We call up to " + pct(SAFE_WEEKLY) + " of your weight a week safe, which is the Australian Institute of Sport's advice. At " + both(start) + " that's " + both(start * SAFE_WEEKLY) + " a week.") +
       p("From " + pct(SAFE_WEEKLY) + " to " + pct(MAX_WEEKLY) + " we warn you and leave the choice to you. We stop at " + pct(MAX_WEEKLY) + ", the same limit US college wrestling uses.") +
       p("Slower can work better. In a study of 24 elite athletes who also lifted, the group aiming for 0.7% a week gained muscle while they lost weight. The group aiming for 1.4% didn't gain any.") +
       p("If you see a warning about losing too fast, your average dropped by more than " + pct(SAFE_WEEKLY) + " in a week. Some of that can be water, especially just after your period.")],
 
-    ["The lowest weight we'll plan for",
+    ["The Lowest Weight We'll Plan For",
       p("We won't plan a cut below a certain weight for your height, however slowly you go." + (goals.heightCm ? " Yours is about " + both(Math.ceil(lowestSafeKg() * 10) / 10) + "." : "")) +
       p("That's a BMI of " + LOWEST_KG_PER_M2 + ", where the World Health Organization starts calling an adult underweight. BMI can't tell muscle from fat. If you're muscular, you probably need to stay well above it.")],
 
-    ["Between camps",
+    ["Between Camps",
       p("Try to stay within " + pct(HOLDING_RANGE) + " of your class limit, so the next cut is short. If you fight at " + both(limit) + ", that's up to " + both(limit * (1 + HOLDING_RANGE)) + ". The " + pct(HOLDING_RANGE) + " comes from a 2026 study of women who compete in jiu-jitsu.") +
       p("If you're above that, there's no rush. Aim for " + pct(STEADY_WEEKLY) + " a week or less.")],
 
-    ["What your body burns",
+    ["What Your Body Burns",
       p("Your body is a bit like a car that never switches off. It uses fuel just idling, some more to get around, and a lot more when you train.") +
       p("For the idling part we use a formula built from tests on athletes, with your weight, height and age. In a review of studies it landed within 10% of the lab result for about 8 in 10 people. We multiply that by " + EVERYDAY + " for everyday life, which is the UN food agency's figure for someone who sits most of the day. If you're on your feet at work, you probably burn more.") +
       p("Then we add your training from the last 7 days, based on the type, the minutes and how hard you said it was.") +
@@ -3703,29 +3722,29 @@ function howSections() {
       p("After about a month, if you've logged at least " + LEARN_MIN_FULL_DAYS + " full days of food, we switch from the formula to your own results. If your weight holds steady on what you eat, that's what you burn. We don't let it drift far from the formula, since a few forgotten snacks would make it look too low.") +
       p("We leave out the calories on your watch. When researchers tested Garmin watches, those numbers were often far off.")],
 
-    ["Calorie goals and the fuel check",
-      hideable(p("Tap Suggest calories and we take what you burn, then subtract enough to lose weight at the pace you need. We count about " + KCAL_PER_KG.toLocaleString() + " kcal per kg (" + (Math.round(KCAL_PER_KG * KG_PER_LB / 100) * 100).toLocaleString() + " per lb) of body weight. You can't save a goal below what your body uses at rest.")) +
-      p("The fuel check looks for days when you didn't eat enough for your training. Between camps, a low day is one where you ate more than " + pct(MAX_DEFICIT) + " below your everyday burn, after covering your training in full. During a cut there's room to lose " + pct(SAFE_WEEKLY) + " a week, or your faster pace if you picked one. Eating less than your body uses at rest always counts as low.") +
-      p("The needle counts low days, so a big Sunday dinner won't cancel out four days of eating too little. You get a warning at " + MOST_DAYS + " low days in a week. Tap \"That's everything I ate\" when you finish a day, or we can't count it.") +
+    ["Calorie Goals and the Fuel Check",
+      hideable(p("Tap " + name("Suggest Calories") + " and we take what you burn, then subtract enough to lose weight at the pace you need. We count about " + KCAL_PER_KG.toLocaleString() + " kcal per kg (" + (Math.round(KCAL_PER_KG * KG_PER_LB / 100) * 100).toLocaleString() + " per lb) of body weight. You can't save a goal below what your body uses at rest.")) +
+      p("The " + name("Fuel Check") + " in Trends looks for days when you didn't eat enough for your training. Between camps, a low day is one where you ate more than " + pct(MAX_DEFICIT) + " below your everyday burn, after covering your training in full. During a cut there's room to lose " + pct(SAFE_WEEKLY) + " a week, or your faster pace if you picked one. Eating less than your body uses at rest always counts as low.") +
+      p("The needle counts low days, so a big Sunday dinner won't cancel out four days of eating too little. You get a warning at " + MOST_DAYS + " low days in a week. Tap " + name("That's Everything I Ate") + " when you finish a day, or we can't count it.") +
       p("See a doctor if your period stops, you're always tired or you keep getting injured, even if the needle says enough. On the pill, you can still bleed every month when you're not eating enough, so a regular bleed doesn't rule it out.")],
 
-    ["Protein, sleep and goals",
-      p("We suggest 2 g of protein per kg you weigh (0.9 g per lb). Research on keeping muscle while you lose weight supports about 1.6 to 2.4 g per kg (0.7 to 1.1 g per lb), and women need as much for their size as men do.") +
+    ["Protein, Sleep and Goals",
+      p("Tap " + name("Suggest Protein") + " and we'll set 2 g of protein per kg you weigh (0.9 g per lb). Research on keeping muscle while you lose weight supports about 1.6 to 2.4 g per kg (0.7 to 1.1 g per lb), and women need as much for their size as men do.") +
       p("The lowest sleep goal you can set is " + MIN_SLEEP_GOAL + " hours, the minimum sleep doctors advise for adults. In a small study of people on a diet, the same people lost more muscle and less fat when they slept less.") +
-      p("In Your week, being within " + pct(CLOSE_ENOUGH) + " of a food goal counts as meeting it. You'll see a note about recovery if you average under " + SHORT_SLEEP_HOURS + " hours of sleep and you've also trained " + MANY_TRAINING_DAYS + " or more days, lost weight fast or had low energy.")],
+      p("In " + name("Your Week") + ", being within " + pct(CLOSE_ENOUGH) + " of a food goal counts as meeting it. You'll see a note about recovery if you average under " + SHORT_SLEEP_HOURS + " hours of sleep and you've also trained " + MANY_TRAINING_DAYS + " or more days, lost weight fast or had low energy.")],
 
     ["Food estimates from AI",
-      p("When you tap Estimate with AI, it guesses the calories and protein from your photo or description. It can't see the oil in the pan, so check the numbers before you save them. A label or a kitchen scale will be closer.")],
+      p("When you tap " + name("Estimate with AI") + ", it guesses the calories and protein from your photo or description. It can't see the oil in the pan, so check the numbers before you save them. A label or a kitchen scale will be closer.")],
 
-    ["Where we made our own call",
+    ["Where We Made Our Own Call",
       p("Research doesn't give an exact number for everything, and most studies on cutting weight were done on men. Where we had to choose, we chose the careful side:") +
       "<ul><li>counting on " + pct(FIGHT_WEEK_CUT.day_before) + " in fight week, when the Australian guide allows more</li>" +
-      "<li>leaving " + both(CYCLE_ROOM_KG) + " for your cycle, which won't be enough for everyone</li>" +
+      "<li>a water buffer of " + both(CYCLE_ROOM_KG) + " for your cycle, which won't be enough for everyone</li>" +
       "<li>using a BMI of " + LOWEST_KG_PER_M2 + " as the lowest weight</li>" +
       "<li>warning you at " + MOST_DAYS + " low days, and setting the line at " + pct(MAX_DEFICIT) + "</li></ul>" +
       p("What each session burns is our own estimate too. We started from a published list and adjusted it for combat training. A sports dietitian hasn't reviewed these choices yet.")],
 
-    ["The research we use",
+    ["The Research We Use",
       "<ul>" + [
         ["https://doi.org/10.1080/15502783.2026.2780123", "Schwarz 2026, women's training and nutrition", "periods, protein and the pill"],
         ["https://doi.org/10.18573/mas.309", "Rhatigan 2026, the cycle and making weight in jiu-jitsu", "staying within 5%"],
