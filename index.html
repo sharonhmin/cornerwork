@@ -931,11 +931,12 @@
 <div class="sheet" id="sheet-feedback">
   <div class="grabber"></div>
   <div class="sheet-head"><h2>Send Feedback</h2><button type="button" class="close-btn" data-open="sheet-settings" aria-label="Back to Settings">✕</button></div>
+  <p class="hint">We appreciate any ideas and feedback you have about the functionality of this app. It will go directly to Sharon, with your phone and browser type.</p>
   <form class="card" id="feedback-form">
     <div class="choices" id="fb-kind"></div>
     <div class="gap"></div>
     <textarea id="fb-text" maxlength="2000" style="min-height:140px" aria-label="Your feedback" placeholder="What happened, or what would help?"></textarea>
-    <p class="hint">Goes to Sharon, with your phone and browser type.</p>
+    <div class="gap"></div>
     <button class="primary" type="submit" id="fb-send">Send</button>
     <div id="fb-message" class="message"></div>
   </form>
@@ -1471,7 +1472,7 @@ makeChoices("w-type", [["day_before","Day before"], ["same_day","Same day"]], fa
 makeChoices("c-weigh-type", [["day_before","Day before"], ["same_day","Same day"]], false);
 makeChoices("u-weight", [["kg","Metric (cm, kg)"], ["lb","Imperial (ft, lb)"]], false);
 makeChoices("a-unit", [["kg","Metric (cm, kg)"], ["lb","Imperial (ft, lb)"]], false);
-makeChoices("fb-kind", [["problem","Problem"], ["idea","Idea"], ["other","Other"]], false);
+makeChoices("fb-kind", [["problem","Problem"], ["idea","Idea"]], false);
 setChoice("fb-kind", "problem");
 makeChoices("u-distance", [["km","Kilometres"], ["mi","Miles"]], false);
 
