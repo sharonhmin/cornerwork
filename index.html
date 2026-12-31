@@ -438,6 +438,7 @@
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 5h13l-3 4 3 4H5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7L7.5 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></symbol>
 </svg>
 
@@ -449,7 +450,7 @@
   <section id="login-view" hidden>
     <div style="height:10vh"></div>
     <h1 style="font-size:40px">CornerWork</h1>
-    <p class="hint" style="font-size:16px">Helps women in combat sports make weight, with periods taken into account.</p>
+    <p class="hint" style="font-size:16px">Helps women in combat sports make weight</p>
     <div class="card" style="margin-top:24px">
       <h2>Sign In</h2>
       <!-- GOAL: sign in with a typed code. An emailed link would open in the phone's
@@ -817,6 +818,10 @@
     <svg class="icon"><use href="#i-info"/></svg>
     <div><strong>How the Numbers Work</strong><span>Your period, your weight, and the research we use</span></div>
   </button>
+  <button type="button" class="menu-option" data-open="sheet-feedback">
+    <svg class="icon"><use href="#i-chat"/></svg>
+    <div><strong>Send Feedback</strong><span>Report a problem or share an idea</span></div>
+  </button>
       <!-- Daily targets drive the fuel rings on Today -->
       <div class="card">
         <h2>Daily Goals</h2>
@@ -881,7 +886,7 @@
   <div class="sheet-head"><h2>Your Data</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
   <div class="card">
     <h2>What Is Stored</h2>
-    <p>Your email address, and what you type in: height, birth year, weight, sleep, energy, food, training, periods, cycle type (including birth control), symptoms, mood, notes, camps and goals.</p>
+    <p>Your email address, and what you type in: height, birth year, weight, sleep, energy, food, training, periods, cycle type (including birth control), symptoms, mood, notes, camps, goals and feedback you send (with your phone and browser type).</p>
     <p>Only your email and the three answers on the first page are required. Everything else is up to you.</p>
   </div>
   <div class="card">
@@ -919,6 +924,21 @@
     </div>
     <div id="erase-message" class="message"></div>
   </div>
+</div>
+
+
+<!-- FEEDBACK: a suggestion box. Opened from Settings, and ✕ goes back there. -->
+<div class="sheet" id="sheet-feedback">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2>Send Feedback</h2><button type="button" class="close-btn" data-open="sheet-settings" aria-label="Back to Settings">✕</button></div>
+  <form class="card" id="feedback-form">
+    <div class="choices" id="fb-kind"></div>
+    <div class="gap"></div>
+    <textarea id="fb-text" maxlength="2000" style="min-height:140px" aria-label="Your feedback" placeholder="What happened, or what would help?"></textarea>
+    <p class="hint">Goes to Sharon, with your phone and browser type.</p>
+    <button class="primary" type="submit" id="fb-send">Send</button>
+    <div id="fb-message" class="message"></div>
+  </form>
 </div>
 
 
@@ -1451,6 +1471,8 @@ makeChoices("w-type", [["day_before","Day before"], ["same_day","Same day"]], fa
 makeChoices("c-weigh-type", [["day_before","Day before"], ["same_day","Same day"]], false);
 makeChoices("u-weight", [["kg","Metric (cm, kg)"], ["lb","Imperial (ft, lb)"]], false);
 makeChoices("a-unit", [["kg","Metric (cm, kg)"], ["lb","Imperial (ft, lb)"]], false);
+makeChoices("fb-kind", [["problem","Problem"], ["idea","Idea"], ["other","Other"]], false);
+setChoice("fb-kind", "problem");
 makeChoices("u-distance", [["km","Kilometres"], ["mi","Miles"]], false);
 
 
@@ -1545,6 +1567,7 @@ function openSheet(id, date) {
   if (id === "sheet-cycle") prepareCycle();
   if (id === "sheet-settings") prepareSettings();
   if (id === "sheet-data") prepareData();
+  if (id === "sheet-feedback") showMessage("fb-message", "", "ok");
   if (id === "sheet-how") showHow();
 }
 function closeSheets() {
@@ -4146,10 +4169,29 @@ $("about-form").addEventListener("submit", async function (event) {
 });
 $("about-logout").addEventListener("click", async function () { await db.auth.signOut(); });
 
+// ----- Feedback -----
+// GOAL: a note goes straight to the database, where Sharon reads it.
+// If sending fails, the text stays in the box so nothing has to be typed twice.
+$("feedback-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const text = $("fb-text").value.trim();
+  if (!text) { showMessage("fb-message", "Write something first.", "error"); return; }
+  $("fb-send").disabled = true;   // so a double tap doesn't send it twice
+  const result = await db.from("feedback").insert({
+    user_id: currentUser.id, kind: getChoice("fb-kind"), message: text, phone: navigator.userAgent.slice(0, 400)
+  });
+  $("fb-send").disabled = false;
+  if (result.error) { showMessage("fb-message", "Not sent. Check your connection and try again.", "error"); return; }
+  $("fb-text").value = "";
+  setChoice("fb-kind", "problem");
+  openSheet("sheet-settings");
+  toast("Sent, thank you ✓");
+});
+
 // ----- Your data: download and erase -----
 // Every table that holds something she logged. A new table must be added here too.
 const DATA_TABLES = [["athlete_profile","About you and goals"], ["daily_checkins","Daily check-ins"], ["periods","Periods"], ["food_entries","Food"],
-                     ["food_favorites","My Meals"], ["training_sessions","Training"], ["camps","Camps"]];
+                     ["food_favorites","My Meals"], ["training_sessions","Training"], ["camps","Camps"], ["feedback","Feedback you sent"]];
 
 function prepareData() {
   $("data-actions").hidden = !(profileReady && !aboutMissing());
