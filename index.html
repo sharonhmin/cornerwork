@@ -746,7 +746,7 @@
   </button>
   <button type="button" class="menu-option" data-open="sheet-how">
     <svg class="icon"><use href="#i-info"/></svg>
-    <div><strong>How the numbers work</strong><span>Where each number comes from, and how sure we are</span></div>
+    <div><strong>How the numbers work</strong><span>Your period, your weight, and the research we use</span></div>
   </button>
       <!-- Daily targets drive the fuel rings on Today -->
       <div class="card">
@@ -3627,14 +3627,14 @@ $("tg-save").addEventListener("click", async function () {
 
 // =====================================================================
 // STEP 16: HOW THE NUMBERS WORK
-// GOAL: explain in plain English where every number comes from, and how sure we are.
+// GOAL: explain in plain English where every number comes from.
 // The limits below are read from the code, so the page can't fall out of step with the app.
 // If you change HOW something is worked out, change its words here too.
 // =====================================================================
 function howSections() {
   const pct = function (share) { return Number((share * 100).toFixed(1)) + "%"; };
   const kcal = function (n) { return (Math.round(n / 10) * 10).toLocaleString() + " kcal"; };
-  const kg = formatWeightShort;
+  const both = formatWeight;   // always metric and imperial, with your own unit first
   const p = function (text) { return "<p>" + text + "</p>"; };
   const hideable = function (text) { return '<div class="kcal">' + text + "</div>"; };   // gone when calories are hidden
 
@@ -3648,100 +3648,100 @@ function howSections() {
   };
 
   return [
+    ["Your period and the scale",
+      p("The scale often goes up around your period, and most of that is water. In a study of 42 women, weight was about 0.45 kg (1 lb) higher on the first day of bleeding than about a week later. If you mistake that for fat in the middle of a cut, you might eat less when you didn't need to.") +
+      p("So we compare this week with 4 weeks ago to find your pace. That's close to one cycle, which means you're usually at about the same point both times. If your cycles are much shorter or longer, it's a rougher match. We also leave " + both(CYCLE_ROOM_KG) + " spare in every weight plan, in case your weigh-in falls on a heavier week.") +
+      p("The days of your period are marked on your weight chart. After a couple of cycles you can see what your own body tends to do.") +
+      p("The spare room is the same for everyone for now, whether or not you use birth control or get a period. It doesn't move with the dates you log yet.")],
+
+    ["Training and eating around your period",
+      p("Train how you feel. A 2026 review of women's training found that cycle phase makes little or no difference to strength, speed or endurance, and that planning your training around it has no advantage. Cramps and bad sleep are another matter, so take an easier day if you need one.") +
+      p("Your body may burn slightly more in the second half of your cycle. It's a small change, so your food goals stay the same all month.") +
+      hideable(p("The review puts it at about 30 to 120 kcal a day. If you're cutting and feel hungrier before your period, the top of your suggested range covers most of that."))],
+
     ["Your weight and trend",
-      p("One morning can mislead you. A salty dinner or a late meal can move the scale without any change in fat, so CornerWork goes by the average of your last 7 days. It needs at least 3 weigh-ins in those 7 days.") +
-      p("\"Down on last week\" compares that average with the 7 days before it.") +
-      p("Your cycle moves the scale too. In one study of 42 women, weight was about " + kg(0.45) + " higher on the first day of a period than about a week later, mostly from water. That's why the weight check keeps " + kg(CYCLE_ROOM_KG) + " spare.")],
+      p("A salty dinner can show up on the scale the next morning. That's why we use your average over 7 days, with at least 3 weigh-ins. When the app says you're down on last week, it has compared that average with the one from the week before.")],
 
     ["Can I make this weight?",
-      p("First we work out the weight to reach before fight week. That's your class limit, minus " + kg(CYCLE_ROOM_KG) + " of spare room. If you weigh in the day before, we allow for up to " + pct(FIGHT_WEEK_CUT.day_before) + " coming off in fight week. For a same-day weigh-in we allow nothing, because you'd have little time to recover.") +
-      p("Then we work out how much you'd need to lose each week to get there.") +
-      "<ul><li>On track: you need less than about " + pct(SAFE_WEEKLY) + " of your weight a week, and at your pace you'd arrive in time.</li>" +
-      "<li>Tight: you need " + pct(SAFE_WEEKLY) + " to " + pct(MAX_WEEKLY) + " a week, or you've been losing too slowly to arrive in time, or eating enough for your training doesn't leave room for that pace.</li>" +
-      "<li>Not safely: you'd need more than " + pct(MAX_WEEKLY) + " a week. CornerWork won't save that plan. It shows you a later date or a higher class instead.</li></ul>" +
-      p("Example: you weigh " + kg(start) + ", your class is " + kg(limit) + ", and you weigh in the day before, 10 weeks from now. You'd aim for " + kg(cut.targetKg) + ", which is " + pct(cut.needed) + " a week.") +
-      p("Your own pace comes from comparing this week with 4 weeks ago. Until we can do that, we assume " + pct(STEADY_WEEKLY) + " a week. The range you see is a likely range, and nobody can promise you'll land in it.")],
+      p("We start with your class limit and take off the " + both(CYCLE_ROOM_KG) + " of spare room. If you weigh in the day before, we count on up to " + pct(FIGHT_WEEK_CUT.day_before) + " coming off in fight week. For a same-day weigh-in we don't count on any, because you'd have too little time to recover.") +
+      p("Say you weigh " + both(start) + " and fight at " + both(limit) + ", with a day-before weigh-in 10 weeks away. You'd need to be at " + both(cut.targetKg) + " by fight week, so you'd have to lose about " + pct(cut.needed) + " of your weight a week.") +
+      "<ul><li>On track means you need " + pct(SAFE_WEEKLY) + " a week or less, and your current pace gets you there.</li>" +
+      "<li>Tight means you need " + pct(SAFE_WEEKLY) + " to " + pct(MAX_WEEKLY) + ", or your pace is too slow for the date. You also get this answer if you couldn't lose that fast and still eat enough to train.</li>" +
+      "<li>Not safely means you'd need more than " + pct(MAX_WEEKLY) + ". We won't save that plan, but we'll show you a later date or a higher class that would work.</li></ul>" +
+      p("Until we have 4 weeks of your weigh-ins, we assume you'll lose " + pct(STEADY_WEEKLY) + " a week. Your result is a range because nobody loses weight at exactly the same speed every week.")],
 
     ["How fast is too fast",
-      p("Up to " + pct(SAFE_WEEKLY) + " of your weight a week is the pace we call safe. It comes from the Australian Institute of Sport's guide to making weight.") +
-      p("Between " + pct(SAFE_WEEKLY) + " and " + pct(MAX_WEEKLY) + ", we warn you, and you decide. Above " + pct(MAX_WEEKLY) + ", we say no. That limit comes from US college wrestling rules.") +
-      p("In a study of 24 elite athletes who lifted weights while losing weight, the group aiming for 0.7% a week gained muscle and more strength. The group aiming for 1.4% gained no muscle.") +
-      p("The \"losing weight too fast\" warning compares your last 7 days with the 7 before. Part of a quick drop can be water, so one warning isn't proof that you lost muscle.")],
+      p("We call up to " + pct(SAFE_WEEKLY) + " of your weight a week safe, which is the Australian Institute of Sport's advice. At " + both(start) + " that's " + both(start * SAFE_WEEKLY) + " a week.") +
+      p("From " + pct(SAFE_WEEKLY) + " to " + pct(MAX_WEEKLY) + " we warn you and leave the choice to you. We stop at " + pct(MAX_WEEKLY) + ", the same limit US college wrestling uses.") +
+      p("Slower can work better. In a study of 24 elite athletes who also lifted, the group aiming for 0.7% a week gained muscle while they lost weight. The group aiming for 1.4% didn't gain any.") +
+      p("If you see a warning about losing too fast, your average dropped by more than " + pct(SAFE_WEEKLY) + " in a week. Some of that can be water, especially just after your period.")],
 
     ["The lowest weight we'll plan for",
-      p("Going slowly doesn't make every weight safe, so there's a floor based on your height." + (goals.heightCm ? " Yours is about " + lowestSafeText() + "." : "")) +
-      p("It's the World Health Organization's line for underweight adults, a BMI of " + LOWEST_KG_PER_M2 + ". We use it because it only needs your height. It can't tell muscle from fat, so if you carry a lot of muscle, your own safe minimum is probably higher.")],
+      p("We won't plan a cut below a certain weight for your height, however slowly you go." + (goals.heightCm ? " Yours is about " + both(Math.ceil(lowestSafeKg() * 10) / 10) + "." : "")) +
+      p("That's a BMI of " + LOWEST_KG_PER_M2 + ", where the World Health Organization starts calling an adult underweight. BMI can't tell muscle from fat. If you're muscular, you probably need to stay well above it.")],
 
     ["Between camps",
-      p("Your holding range goes from your class limit up to " + pct(HOLDING_RANGE) + " above it. For a " + kg(limit) + " class, that's up to " + kg(limit * (1 + HOLDING_RANGE)) + ". The idea comes from a 2026 study of women in jiu-jitsu, whose authors recommend staying within 5% of your competition weight all year.") +
-      p("If you're above it, we suggest losing " + pct(STEADY_WEEKLY) + " a week or less.")],
+      p("Try to stay within " + pct(HOLDING_RANGE) + " of your class limit, so the next cut is short. If you fight at " + both(limit) + ", that's up to " + both(limit * (1 + HOLDING_RANGE)) + ". The " + pct(HOLDING_RANGE) + " comes from a 2026 study of women who compete in jiu-jitsu.") +
+      p("If you're above that, there's no rush. Aim for " + pct(STEADY_WEEKLY) + " a week or less.")],
 
     ["What your body burns",
-      p("Think of a car. The engine uses fuel while it's parked, more for everyday trips, and more again for a race. We add up those three parts.") +
-      "<ul><li>At rest: a formula made from tests on athletes, using your weight, height and age. In a review of studies, it came within 10% of the measured number for about 8 in 10 people.</li>" +
-      "<li>Everyday life: we multiply rest by " + EVERYDAY + ". That's the United Nations food agency's number for the low end of a mostly sitting day. If you're on your feet all day, you probably burn more.</li>" +
-      "<li>Training: the type, minutes and effort you logged over the last 7 days, spread evenly across the week.</li></ul>" +
-      hideable(p("Example: at " + kg(66) + ", " + (weightUnit() === "lb" ? "5 ft 5 in" : "165 cm") + " and age 30, with five 1-hour hard combat sessions a week, that's " + kcal(needs.resting) + " at rest, " + kcal(needs.everyday) + " with everyday life, and about " + kcal(needs.burn) + " a day with training.") +
-        p("For each session, we multiply what you'd burn at rest in that time by the number in this table. Breaks are included.") +
+      p("Your body is a bit like a car that never switches off. It uses fuel just idling, some more to get around, and a lot more when you train.") +
+      p("For the idling part we use a formula built from tests on athletes, with your weight, height and age. In a review of studies it landed within 10% of the lab result for about 8 in 10 people. We multiply that by " + EVERYDAY + " for everyday life, which is the UN food agency's figure for someone who sits most of the day. If you're on your feet at work, you probably burn more.") +
+      p("Then we add your training from the last 7 days, based on the type, the minutes and how hard you said it was.") +
+      hideable(p("Take someone who is 30, weighs " + both(66) + " and is 165 cm (5 ft 5 in) tall. The formula gives " + kcal(needs.resting) + " at rest and " + kcal(needs.everyday) + " with everyday life. Five hard 1-hour combat sessions a week bring it to about " + kcal(needs.burn) + " a day.") +
+        p("The numbers below are how many times your resting burn we count for a session. They allow for breaks between rounds and sets.") +
         "<table><tr><th></th>" + EFFORT.map(function (e) { return "<th>" + e[1] + "</th>"; }).join("") + "</tr>" +
-        costRow("Combat", "combat") + costRow("Run", "run") + costRow("Strength", "strength") + costRow("Other", "other") + "</table>" +
-        p("We started from a published list of what activities cost, then lowered or raised the numbers to fit whole sessions and our effort words. Those changes are our judgment.")) +
-      p("After about a month, with at least " + LEARN_MIN_FULL_DAYS + " full days of food logged, the app starts learning from you. If you eat the same amount every day and your weight holds, that amount is what you burn. We keep the learned number close to the formula, because a forgotten snack can make it look too low.") +
-      p("We don't use calories from watches. A review of Garmin studies found they often miss by a lot.")],
+        costRow("Combat", "combat") + costRow("Run", "run") + costRow("Strength", "strength") + costRow("Other", "other") + "</table>") +
+      p("After about a month, if you've logged at least " + LEARN_MIN_FULL_DAYS + " full days of food, we switch from the formula to your own results. If your weight holds steady on what you eat, that's what you burn. We don't let it drift far from the formula, since a few forgotten snacks would make it look too low.") +
+      p("We leave out the calories on your watch. When researchers tested Garmin watches, those numbers were often far off.")],
 
-    ["Calorie suggestions and the fuel check",
-      hideable(p("Suggest calories starts from what you burn and takes off enough to lose at the pace your plan needs. We count " + KCAL_PER_KG.toLocaleString() + " kcal for each " + (weightUnit() === "lb" ? "2.2 lb" : "kg") + " of body weight, which is a rough rule. You get a range of " + RANGE_KCAL + " kcal because the numbers behind it are estimates. The app won't save a goal below what your body uses at rest.")) +
-      p("The fuel check looks for days when you ate too little for your training.") +
-      "<ul><li>Between camps, too little means eating more than " + pct(MAX_DEFICIT) + " below your everyday burn. Your training has to be covered in full on top of that.</li>" +
-      "<li>While you're cutting for a fight, there's room to lose " + pct(SAFE_WEEKLY) + " a week, or the faster pace if you chose it.</li>" +
-      "<li>The line never goes below what your body uses at rest.</li></ul>" +
-      p("The needle counts low days, so one big meal can't hide four small days. " + MOST_DAYS + " low days in the last 7 brings up the warning. A day only counts once you tap \"That's everything I ate\", and we need " + MOST_DAYS + " of those in a week.") +
-      p("The fuel check can miss a problem. If your period stops, you're always tired or you keep getting injured, see a doctor even if the needle says enough.")],
+    ["Calorie goals and the fuel check",
+      hideable(p("Tap Suggest calories and we take what you burn, then subtract enough to lose weight at the pace you need. We count about " + KCAL_PER_KG.toLocaleString() + " kcal per kg (" + (Math.round(KCAL_PER_KG * KG_PER_LB / 100) * 100).toLocaleString() + " per lb) of body weight. You can't save a goal below what your body uses at rest.")) +
+      p("The fuel check looks for days when you didn't eat enough for your training. Between camps, a low day is one where you ate more than " + pct(MAX_DEFICIT) + " below your everyday burn, after covering your training in full. During a cut there's room to lose " + pct(SAFE_WEEKLY) + " a week, or your faster pace if you picked one. Eating less than your body uses at rest always counts as low.") +
+      p("The needle counts low days, so a big Sunday dinner won't cancel out four days of eating too little. You get a warning at " + MOST_DAYS + " low days in a week. Tap \"That's everything I ate\" when you finish a day, or we can't count it.") +
+      p("See a doctor if your period stops, you're always tired or you keep getting injured, even if the needle says enough. On the pill, you can still bleed every month when you're not eating enough, so a regular bleed doesn't rule it out.")],
 
     ["Protein, sleep and goals",
-      p("Suggest protein gives you 2 g for each kg you weigh (about 0.9 g per lb). It's a common target for athletes who are losing weight, to help keep muscle.") +
-      p("The sleep goal can't go below " + MIN_SLEEP_GOAL + " hours, the minimum sleep doctors advise for adults. Sleep matters in a cut: in a small study of people on a diet, those who slept less lost more muscle and less fat.") +
-      p("In Your week, you've met a food goal if you're within " + pct(CLOSE_ENOUGH) + " of it, over or under. Sleeping longer than your goal always counts as met.") +
-      p("You see the recovery note when you average under " + SHORT_SLEEP_HOURS + " hours of sleep and something else is going on too: " + MANY_TRAINING_DAYS + " or more training days, losing weight fast, or low energy.")],
+      p("We suggest 2 g of protein per kg you weigh (0.9 g per lb). Research on keeping muscle while you lose weight supports about 1.6 to 2.4 g per kg (0.7 to 1.1 g per lb), and women need as much for their size as men do.") +
+      p("The lowest sleep goal you can set is " + MIN_SLEEP_GOAL + " hours, the minimum sleep doctors advise for adults. In a small study of people on a diet, the same people lost more muscle and less fat when they slept less.") +
+      p("In Your week, being within " + pct(CLOSE_ENOUGH) + " of a food goal counts as meeting it. You'll see a note about recovery if you average under " + SHORT_SLEEP_HOURS + " hours of sleep and you've also trained " + MANY_TRAINING_DAYS + " or more days, lost weight fast or had low energy.")],
 
     ["Food estimates from AI",
-      p("If you tap Estimate with AI, an AI guesses the calories and protein from your words or photo. It can't see oil, sauce or how deep the bowl is. Check the numbers and change them if they look wrong. A food label or a kitchen scale is more accurate.")],
+      p("When you tap Estimate with AI, it guesses the calories and protein from your photo or description. It can't see the oil in the pan, so check the numbers before you save them. A label or a kitchen scale will be closer.")],
 
-    ["Your cycle and training",
-      p("CornerWork doesn't tell you to push or back off because of your cycle. Large reviews found that the effect on performance is small on average and differs a lot from person to person. How you feel that day is a better guide.")],
+    ["Where we made our own call",
+      p("Research doesn't give an exact number for everything, and most studies on cutting weight were done on men. Where we had to choose, we chose the careful side:") +
+      "<ul><li>counting on " + pct(FIGHT_WEEK_CUT.day_before) + " in fight week, when the Australian guide allows more</li>" +
+      "<li>leaving " + both(CYCLE_ROOM_KG) + " for your cycle, which won't be enough for everyone</li>" +
+      "<li>using a BMI of " + LOWEST_KG_PER_M2 + " as the lowest weight</li>" +
+      "<li>warning you at " + MOST_DAYS + " low days, and setting the line at " + pct(MAX_DEFICIT) + "</li></ul>" +
+      p("What each session burns is our own estimate too. We started from a published list and adjusted it for combat training. A sports dietitian hasn't reviewed these choices yet.")],
 
-    ["What we're least sure about",
-      p("These numbers are our own cautious choices. A sports dietitian still needs to check them:") +
-      "<ul><li>The " + pct(FIGHT_WEEK_CUT.day_before) + " fight-week allowance. The Australian guide allows more in some cases.</li>" +
-      "<li>The " + kg(CYCLE_ROOM_KG) + " of spare room for your cycle. Some women hold more water than that.</li>" +
-      "<li>What each training session burns.</li>" +
-      "<li>The " + pct(MAX_DEFICIT) + " line, and needing " + MOST_DAYS + " low days before a warning.</li>" +
-      "<li>Using a BMI of " + LOWEST_KG_PER_M2 + " as the lowest weight.</li></ul>" +
-      p("Most research on cutting weight was done on men, so some of this may fit women less well.")],
-
-    ["Where this comes from",
+    ["The research we use",
       "<ul>" + [
-        ["https://www.ausport.gov.au/ais/position_statements/making-weight-in-weight-category-sports", "Australian Institute of Sport, guide to making weight", "the 1% pace"],
+        ["https://doi.org/10.1080/15502783.2026.2780123", "Schwarz 2026, women's training and nutrition", "periods, protein and the pill"],
+        ["https://doi.org/10.18573/mas.309", "Rhatigan 2026, the cycle and making weight in jiu-jitsu", "staying within 5%"],
+        ["https://doi.org/10.1002/ajhb.23951", "Kanellakis 2023, body weight across the cycle", "water around your period"],
+        ["https://doi.org/10.1007/s40279-020-01319-3", "McNulty 2020, the cycle and performance", "training around your period"],
+        ["https://doi.org/10.3389/fspor.2023.1054542", "Colenso-Semple 2023, the cycle and strength", "training around your period"],
+        ["https://www.ausport.gov.au/ais/position_statements/making-weight-in-weight-category-sports", "Australian Institute of Sport, making weight", "the 1% pace"],
         ["https://researchonline.ljmu.ac.uk/id/eprint/17789/", "Burke 2021, weight loss in weight-class sports", "the 1.5% limit"],
         ["https://pubmed.ncbi.nlm.nih.gov/21558571/", "Garthe 2011, slow and fast weight loss in elite athletes", "the 0.7% pace"],
-        ["https://doi.org/10.18573/mas.309", "Rhatigan 2026, weight-making and the cycle in jiu-jitsu", "the holding range"],
-        ["https://doi.org/10.1002/ajhb.23951", "Kanellakis 2023, body weight across the cycle", "water during a period"],
         ["https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women", "World Health Organization, underweight in women", "the lowest weight"],
-        ["https://doi.org/10.1371/journal.pone.0108460", "ten Haaf and Weijs 2014, energy at rest in athletes", "the formula"],
-        ["https://doi.org/10.1007/s40279-023-01896-z", "O'Neill 2023, which formulas work for athletes", "why we chose it"],
+        ["https://doi.org/10.1371/journal.pone.0108460", "ten Haaf and Weijs 2014, resting burn in athletes", "the formula"],
+        ["https://doi.org/10.1007/s40279-023-01896-z", "O'Neill 2023, comparing formulas in athletes", "why we picked that one"],
         ["https://www.fao.org/3/y5686e/y5686e07.htm", "UN food agency, human energy needs", "everyday burn"],
         ["https://pmc.ncbi.nlm.nih.gov/articles/PMC10818145/", "2024 Compendium of Physical Activities", "training burn"],
-        ["https://pmc.ncbi.nlm.nih.gov/articles/PMC7323940/", "Evenson 2020, accuracy of Garmin watches", "leaving out watch calories"],
+        ["https://pmc.ncbi.nlm.nih.gov/articles/PMC7323940/", "Evenson 2020, accuracy of Garmin watches", "watch calories"],
         ["https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/", "Watson 2015, sleep for adults", "the 7-hour minimum"],
-        ["https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287/", "Nedeltcheva 2010, short sleep while dieting", "sleep in a cut"],
-        ["https://doi.org/10.1007/s40279-020-01319-3", "McNulty 2020, the cycle and performance", "cycle and training"],
-        ["https://doi.org/10.3389/fspor.2023.1054542", "Colenso-Semple 2023, the cycle and strength", "cycle and training"]
+        ["https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287/", "Nedeltcheva 2010, short sleep on a diet", "sleep during a cut"]
       ].map(function (s) { return '<li><a href="' + s[0] + '" target="_blank" rel="noopener">' + s[1] + "</a>: " + s[2] + "</li>"; }).join("") + "</ul>"]
   ];
 }
-function showHow() {   // built each time it opens, so it follows your units
+function showHow() {   // built each time it opens, so it uses your latest height
   $("how-text").innerHTML =
-    '<p>Most numbers in CornerWork are estimates. They can help you plan, and they can be wrong for you. No sports dietitian has checked them yet, and they don\'t replace a doctor or dietitian.</p>' +
+    "<p>CornerWork helps you manage your training, your food and your weight cut, and it takes your period into account when it plans that cut. The numbers are based on sports science research, and you'll find every source at the bottom.</p>" +
+    "<p>It works alongside your doctor, nutritionist or dietitian and doesn't replace them. If they give you a different number, use theirs.</p>" +
     howSections().map(function (s) { return '<details class="note"><summary>' + s[0] + "</summary>" + s[1] + "</details>"; }).join("");
 }
 </script>
