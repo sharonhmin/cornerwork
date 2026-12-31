@@ -204,20 +204,14 @@
     .balance .cta { flex: none; font-size: 15px; font-weight: 700; padding: 11px 16px; border-radius: 10px; background: var(--btn); color: var(--btn-text); }
     .balance .cta.done { background: none; color: var(--muted); font-weight: 400; padding: 11px 0; }
     #t-progress { padding: 4px 0 20px; }
-    /* Home shows the camp as a run from the start flag to the ring */
-    .track { display: flex; align-items: flex-end; gap: 6px; padding-top: 6px; }
-    .track .lane { position: relative; flex: 1; margin-left: 8px; }
-    .track .bar { margin: 0 0 24px; }
-    .track .bar .mark::after { bottom: auto; top: 24px; }
-    .track svg { display: block; flex: none; overflow: visible; }
-    .track .flag { width: 26px; height: 62px; }
-    .track .ring { width: 92px; height: 92px; }
-    .track .flag, .track .ring { margin-bottom: 24px; }
-    .track .runner { position: absolute; bottom: 34px; width: 34px; height: 40px; margin-left: -17px; animation: run-in 1.1s ease-out; }
-    .track .champ { transform-origin: 50% 100%; animation: hop 0.45s ease-out 1s 2; }
-    @keyframes run-in { from { left: 0; } }
-    @keyframes hop { 50% { transform: translateY(-5px); } }
-    @media (prefers-reduced-motion: reduce) { .track .runner, .track .champ { animation: none; } }
+    /* Home shows the camp as a line from the start flag to the gloves */
+    .track { display: flex; align-items: center; gap: 12px; padding-top: 22px; }
+    .track .bar { flex: 1; margin: 0; }
+    .track .bar .now { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--bg); border: 4px solid var(--olive); }
+    .track .icon { color: var(--fig); }
+    .track .gloves { width: 54px; height: 50px; }
+    .track .gloves.there { fill: var(--fig-soft); }
+    .track + .bar-ends { margin-top: 6px; }
     #t-progress .bar-ends { margin-bottom: 8px; }
     /* One line per subject: name, small chart, number */
     button.stat { display: grid; grid-template-columns: 1fr 100px 92px; align-items: center; gap: 12px; min-height: 62px; border-top: 1px solid var(--line); }
@@ -1784,41 +1778,18 @@ async function loadToday() {
   }).join("");
 }
 
-// GOAL: make the camp feel like a run to the ring, not a chart. A start flag, a runner where she is now,
-// and a fighter with her arms up at the finish. Colors come from the app, so it stays in style.
-function limb(d, color, width) { return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
-const SKIN = "#C98F6B", HAIR = "#2B1A20";
-const START_FLAG = '<svg class="flag" viewBox="0 0 26 62" aria-hidden="true">' + limb("M4 61V6", "var(--fig)", 2.5) +
-  '<path d="M4 7c6-4 11 4 20 0v15c-9 4-14-4-20 0z" fill="var(--olive)"/></svg>';
-const RUNNER = '<svg class="runner" viewBox="0 0 34 40" aria-hidden="true">' +
-  limb("M16 22l-5 6-7 1", SKIN, 4) + limb("M16 22l6 5-2 9", SKIN, 4) +            // legs
-  limb("M4 29l-1-3M20 36h4", "var(--fig)", 4) +                                    // shoes
-  limb("M19 13l-7 2-3-4", SKIN, 3.5) + limb("M17.5 12L16 21", "var(--c-period)", 8) +   // back arm, top
-  limb("M19 13l4 5 5-3", SKIN, 3.5) +                                              // front arm
-  '<path d="M17 4c-5-2-8 0-10 4 3-1 6 0 9-1z" fill="' + HAIR + '"/><circle cx="20" cy="6" r="4.6" fill="' + SKIN + '"/>' +
-  '<path d="M15.4 6c0-6 8-7 9.2-2-3-1-6 0-7 3z" fill="' + HAIR + '"/></svg>';
-function ringHtml(there) {
-  const post = function (x) { return '<rect x="' + x + '" y="38" width="5" height="44" rx="1.5" fill="var(--fig)"/>'; };
-  const rope = function (y) { return limb("M8 " + y + "H84", "var(--c-period)", 1.8); };
-  const confetti = [[14,8],[18,24],[74,24],[78,8],[42,4],[50,9],[6,17],[86,17]].map(function (c, i) {
-    return '<rect x="' + c[0] + '" y="' + c[1] + '" width="4" height="4" rx="1" transform="rotate(' + i * 25 + " " + c[0] + " " + c[1] + ')" fill="var(' + ["--olive", "--c-period", "--fig"][i % 3] + ')"/>'; }).join("");
-  return '<svg class="ring" viewBox="0 0 92 92" aria-hidden="true">' + (there ? confetti : "") + rope(46) + rope(57) + rope(68) +
-    '<g class="champ">' +
-      limb("M42 59l-3 20M50 59l3 20", SKIN, 6) +                                   // legs
-      '<path d="M37 53h18l2 13h-9l-2-5-2 5h-9z" fill="var(--olive)"/>' +           // shorts
-      limb("M40 38L29 28l2-13M52 38l11-10-2-13", SKIN, 5) +                        // arms up
-      '<path d="M38 36h16l1 18H37z" fill="var(--fig)" stroke="var(--fig)" stroke-width="2" stroke-linejoin="round"/>' +
-      '<path d="M52 20c8 1 8 9 5 14-1-3-4-5-6-6z" fill="' + HAIR + '"/>' +         // ponytail
-      '<circle cx="46" cy="26" r="7.5" fill="' + SKIN + '"/><path d="M38.5 26c-1-11 16-11 15 0-3-4-11-5-15 0z" fill="' + HAIR + '"/>' +
-      limb("M43.5 29c1.5 2 3.5 2 5 0", HAIR, 1.2) +                          // smile
-      '<circle cx="31" cy="12" r="5.5" fill="var(--c-period)"/><circle cx="61" cy="12" r="5.5" fill="var(--c-period)"/>' +   // gloves
-    '</g>' + '<rect x="2" y="80" width="88" height="11" rx="2" fill="var(--fig-soft)"/><rect x="2" y="80" width="88" height="3" fill="var(--fig)"/>' + post(5) + post(82) + '</svg>';
-}
+// GOAL: show the camp as a line from a start flag to fight day, a pair of gloves hung up by their laces.
+// The dot is where she is now. The gloves fill in when she reaches her target.
 function trackHtml(plan, left, right) {
-  const bar = barHtml(plan.done, plan.planned, left, right), split = bar.indexOf('<div class="bar-ends">');
-  const there = plan.status === "there";
-  return '<div class="track">' + START_FLAG + '<div class="lane">' +
-    (there ? "" : RUNNER.replace('class="runner"', 'class="runner" style="left:' + (plan.done * 100).toFixed(1) + '%"')) + bar.slice(0, split) + '</div>' + ringHtml(there) + '</div>' + bar.slice(split);
+  const there = plan.status === "there", glove = '<path d="M8 20h8v-3.5c2.5-1.2 4-3.2 4-6.3C20 6.5 17.7 4 14.5 4h-3C8.5 4 6.5 6 6.5 8.8V10H6a2.8 2.8 0 0 0 0 5.6h2zM6.5 10H12M8 17h8"/>';
+  // The same glove as the training icon, turned upside down so it hangs, once for each side
+  const gloves = '<svg class="icon gloves' + (there ? " there" : "") + '" viewBox="0 0 54 50" aria-hidden="true">' +
+    '<path d="M15 20L27 4l12 16" fill="none"/>' +
+    '<g transform="translate(27 46) rotate(8) scale(-1.25 -1.25) translate(-1.2 0)">' + glove + '</g>' +
+    '<g transform="translate(27 46) rotate(-8) scale(1.25 -1.25) translate(-1.2 0)">' + glove + '</g></svg>';
+  const bar = barHtml(plan.done, plan.planned, left, right), split = bar.indexOf('</div><div class="bar-ends">');
+  return '<div class="track"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>' + bar.slice(0, split) +
+    '<div class="now" style="left:' + (plan.done * 100).toFixed(1) + '%"></div></div>' + gloves + '</div>' + bar.slice(split + 6);
 }
 
 // GOAL: give today's weight some context. How far to go, and is she where the plan says?
