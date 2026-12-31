@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  CORNERWORK v4
+  ONWARD v4
   GOAL: feel like an app, not a form.
     - Today:   your weight, one line per subject, then what you logged
     - Log:     one button opens a panel that slides up from the bottom
@@ -21,13 +21,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="CornerWork">
+  <meta name="apple-mobile-web-app-title" content="Onward">
   <meta name="theme-color" content="#FFFFFF">
   <!-- GOAL: show the stool and bucket logo on the phone's home screen and in browser tabs -->
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>CornerWork</title>
+  <title>Onward</title>
 
   <style>
     /* ================= COLORS: fig + sage =================
@@ -443,7 +443,7 @@
        ============================================================ -->
   <section id="login-view" hidden>
     <div style="height:10vh"></div>
-    <h1 style="font-size:40px">CornerWork</h1>
+    <h1 style="font-size:40px">Onward</h1>
     <p class="hint" style="font-size:16px">Helps women in combat sports make weight</p>
     <div class="card" style="margin-top:24px">
       <h2>Sign In</h2>
@@ -477,7 +477,7 @@
   <section id="about-view" hidden>
     <div style="height:4vh"></div>
     <h1>About You</h1>
-    <p class="hint" style="font-size:16px">CornerWork needs these three to check that a weight class and a food goal are safe for you.</p>
+    <p class="hint" style="font-size:16px">Onward needs these three to check that a weight class and a food goal are safe for you.</p>
     <form class="card" id="about-form" style="margin-top:20px" novalidate>
       <label class="field">Units</label>
       <div class="choices" id="a-unit"></div>
@@ -496,10 +496,10 @@
       <input type="number" id="a-weight" step="0.1" inputmode="decimal" placeholder="What you weigh now">
       <div class="gap"></div>
       <label class="field">Before You Start</label>
-      <p class="hint">CornerWork stores what you log, including your weight, food and period. Other athletes can't see it. Sharon, who runs CornerWork, can.
+      <p class="hint">Onward stores what you log, including your weight, food and period. Other athletes can't see it. Sharon, who runs Onward, can.
         <button type="button" class="link" data-open="sheet-data">Read How Your Data Is Used</button></p>
       <label class="tick"><input type="checkbox" id="a-fit"> I'm 18 or older, and I'm not pregnant.</label>
-      <label class="tick"><input type="checkbox" id="a-agree"> I agree to CornerWork storing and using my data, including my health data, as described.</label>
+      <label class="tick"><input type="checkbox" id="a-agree"> I agree to Onward storing and using my data, including my health data, as described.</label>
       <div class="gap"></div>
       <button class="primary" type="submit">Continue</button>
       <div id="about-message" class="message"></div>
@@ -885,18 +885,18 @@
   </div>
   <div class="card">
     <h2>What It Is Used For</h2>
-    <p>To show you your own numbers and check that your weight plan is safe. Sharon also uses it to check how well CornerWork works, such as how often people weigh in and whether its weight predictions were right. It isn't sold, used for ads, or used to train AI. The food and photos you log are not sent to an AI company.</p>
+    <p>To show you your own numbers and check that your weight plan is safe. Sharon also uses it to check how well Onward works, such as how often people weigh in and whether its weight predictions were right. It isn't sold, used for ads, or used to train AI. The food and photos you log are not sent to an AI company.</p>
   </div>
   <div class="card">
     <h2>Who Can See It</h2>
     <p><strong>Other athletes</strong> can't see anything you log, and neither can your coach.</p>
-    <p><strong>Sharon</strong> runs CornerWork and its database, so Sharon is able to see everything in it. Sharon looks at it to fix a problem you report and to check how well the app works.</p>
+    <p><strong>Sharon</strong> runs Onward and its database, so Sharon is able to see everything in it. Sharon looks at it to fix a problem you report and to check how well the app works.</p>
     <p><strong>Supabase</strong> is the company that stores the database. It is encrypted there and on its way to and from your phone.</p>
     <p><strong>GitHub and jsDelivr</strong> deliver the app to your phone. Like any website, they can see your internet address. They don't get what you log.</p>
     <p><strong>The email service</strong> that sends your sign-in email sees your email address.</p>
   </div>
   <div class="card">
-    <h2>What CornerWork Is Not</h2>
+    <h2>What Onward Is Not</h2>
     <p>It isn't medical advice, and it's still being tested, so it can be wrong. Stop using the weight plans and talk to a doctor if you become pregnant, feel unwell or lose your period.</p>
   </div>
   <!-- Hidden until someone is past the first page: before that, there is nothing to download -->
@@ -3607,7 +3607,7 @@ function lowestSafeText() { return (Math.ceil(kgToUnit(lowestSafeKg()) * 10 - 0.
 function tooLowHtml(avgKg) {
   const already = avgKg !== null && tooLow(avgKg);
   return verdictHtml("not_safely") + '<p class="hint">' + (already
-    ? "You're already below the lowest safe weight for your height, which is about " + lowestSafeText() + ". CornerWork won't plan a cut from here. " +
+    ? "You're already below the lowest safe weight for your height, which is about " + lowestSafeText() + ". Onward won't plan a cut from here. " +
       "Please talk to a doctor or dietitian about getting some weight back."
     : "This is below the lowest safe weight for your height, which is about " + lowestSafeText() + ". Going slower doesn't make it safe. Pick a higher class.") + '</p>';
 }
@@ -4104,7 +4104,7 @@ function bodyWeightKg() { return latestWeightKg ?? goals.startWeightKg; }
 function aboutProblem(heightCm, birthYear) {
   if (heightCm === null || heightCm < 120 || heightCm > 220) return "Check your height and the unit.";
   const age = birthYear === null ? null : new Date().getFullYear() - birthYear;
-  if (age === null || age < 18 || age > 90) return "Check your birth year. CornerWork is for athletes 18 and over.";
+  if (age === null || age < 18 || age > 90) return "Check your birth year. Onward is for athletes 18 and over.";
   return null;
 }
 
@@ -4124,8 +4124,8 @@ $("about-form").addEventListener("submit", async function (event) {
   const height = readHeight("a"), born = toNumber($("a-born").value), weight = unitToKg($("a-weight").value);
   let problem = aboutProblem(height, born);
   if (!problem) problem = startWeightProblem(weight);
-  if (!problem && !$("a-fit").checked) problem = "CornerWork is only for athletes who are 18 or older and not pregnant. If you're pregnant, a doctor or midwife can help you train safely.";
-  if (!problem && !$("a-agree").checked) problem = "Tick the box to agree to how your data is used. CornerWork can't store anything without it.";
+  if (!problem && !$("a-fit").checked) problem = "Onward is only for athletes who are 18 or older and not pregnant. If you're pregnant, a doctor or midwife can help you train safely.";
+  if (!problem && !$("a-agree").checked) problem = "Tick the box to agree to how your data is used. Onward can't store anything without it.";
   if (problem) { showMessage("about-message", problem, "error"); return; }
   showMessage("about-message", "Saving...", "ok");
   const result = await db.from("athlete_profile").upsert({
@@ -4204,7 +4204,7 @@ $("data-download").addEventListener("click", async function () {
     const parts = [csvBox("Account") + "\r\nemail\r\n" + csvBox(currentUser.email)];
     for (const table of DATA_TABLES) parts.push(csvTable(table[1], await everyRow(table[0])));
     // The mark at the front tells Excel to read accents and emoji correctly
-    const file = new File(["\ufeff" + parts.join("\r\n\r\n")], "cornerwork-" + todayLocal() + ".csv", { type: "text/csv" });
+    const file = new File(["\ufeff" + parts.join("\r\n\r\n")], "onward-" + todayLocal() + ".csv", { type: "text/csv" });
     // On a phone, open the share menu (Save to Files, Mail...). On a computer, download it.
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); showMessage("data-message", "", "ok"); return; }
@@ -4237,7 +4237,7 @@ $("data-erase-yes").addEventListener("click", async function () {
 });
 // Start the page fresh, so nothing of hers is left on the screen
 function showErased() {
-  document.body.innerHTML = '<main><h1>Your Account Is Erased</h1><p>Everything you logged is gone. Thank you for trying CornerWork.</p></main>';
+  document.body.innerHTML = '<main><h1>Your Account Is Erased</h1><p>Everything you logged is gone. Thank you for trying Onward.</p></main>';
 }
 
 // ----- Daily goals -----
@@ -4447,7 +4447,7 @@ function howSections() {
 }
 function showHow() {   // built each time it opens, so it uses your latest height
   $("how-text").innerHTML =
-    "<p>CornerWork helps you manage your training, your food and your weight cut, and it takes your period into account when it plans that cut. The numbers are based on sports science research, and you'll find every source at the bottom.</p>" +
+    "<p>Onward helps you manage your training, your food and your weight cut, and it takes your period into account when it plans that cut. The numbers are based on sports science research, and you'll find every source at the bottom.</p>" +
     "<p>It works alongside your doctor, nutritionist or dietitian and doesn't replace them. If they give you a different number, use theirs.</p>" +
     howSections().map(function (s) { return '<details class="note"><summary>' + s[0] + "</summary>" + s[1] + "</details>"; }).join("");
 }

@@ -1,6 +1,6 @@
-# CornerWork
+# Onward
 
-CornerWork helps women in combat sports make weight safely. It brings weight, cycle, food, training and wearable data together to answer one question first: can I make this weight safely by this date?
+Onward helps women in combat sports make weight safely. It brings weight, cycle, food, training and wearable data together to answer one question first: can I make this weight safely by this date?
 
 ## Language
 

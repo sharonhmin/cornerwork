@@ -1,4 +1,6 @@
-# CornerWork
+# Onward
+
+Called CornerWork until 2026-12-31. The repo, folder and database files keep the old name on purpose.
 
 A phone-first tracking app for female combat-sport athletes: weight, menstrual cycle, food, training and recovery in one place. Built by Sharon (Muay Thai athlete, MSBA student) using herself as the first tester, with a small group of female fighters (Muay Thai, MMA, BJJ, boxing) to follow.
 
