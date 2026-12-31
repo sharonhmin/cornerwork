@@ -23,7 +23,7 @@ A phone-first tracking app for female combat-sport athletes: weight, menstrual c
 
 ## Database (see `database/`)
 
-Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_v3.sql`. The current app also needs `schema_v5.sql` (class limit outside camps) `schema_v6.sql` (periods, goals, recovery sessions) `schema_v7.sql` (data agreement, erase my account) and `schema_v8.sql` (carbs, fat, meal ingredients). **New changes go in a new numbered file** and must be run by hand in Supabase. Never edit a file that has already been run.
+Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_v3.sql`. The current app also needs `schema_v5.sql` (class limit outside camps) `schema_v6.sql` (periods, goals, recovery sessions) `schema_v7.sql` (data agreement, erase my account) `schema_v8.sql` (carbs, fat, meal ingredients) and `schema_v9.sql` (cycle type). **New changes go in a new numbered file** and must be run by hand in Supabase. Never edit a file that has already been run.
 
 - `daily_checkins`: one row per athlete per day (unique `user_id, date`). Weight in kg, sleep hours, period flow, symptoms, six 1-5 ratings where **1 = bad, 5 = good for every scale**.
 - `training_sessions`: one row per session. `category` (combat/run/strength/other), `sport`, `components` (text array), sparring intensity, run fields, `minutes`, `rpe` (0-10), `performance` (worse/expected/better: the answer key for readiness calls).
@@ -46,7 +46,7 @@ Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_
 - **Recovery sessions never count as training days.**
 - **Pace**: up to 1% a week is the default. The athlete can choose 1 to 1.5%. Above that is refused, and so is any weight below 18.5 kg per square metre of height.
 - **First question to answer** (Dec 2026): "Can I make this weight safely by this date?" It comes before the forecast and today's call.
-- **The weight check answers On track, Tight or Not safely**, with a likely range and the reason. It uses the 7-day average, her recent pace and about 0.5 kg of room for the cycle.
+- **The weight check answers On track, Tight or Not safely**, with a likely range and the reason. It uses the 7-day average, her recent pace and a water buffer for the cycle: 0.5 kg, or 0.8 kg when a period may be close to weigh-in (`waterBuffer()` in STEP 13B). The next period is always a range of days from her shortest and longest recent cycles.
 - **Refuse extreme plans, and always offer a safer one** (see `docs/adr/0001-refuse-unsafe-plans.md`).
 - **Fight-week cuts are recorded, not coached, for now.** Coaching is a later goal.
 - **Between camps matters too**: help the athlete stay within 5% above her class limit.
