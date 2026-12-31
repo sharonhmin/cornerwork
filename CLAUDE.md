@@ -19,15 +19,15 @@ A phone-first tracking app for female combat-sport athletes: weight, menstrual c
 - `index.html`: the whole app in one file (HTML, CSS, vanilla JavaScript). No build step, no framework.
 - Supabase (project `wptlcuzhskngjhvmbqzx`): Postgres + email magic-link auth. Row Level Security on every table: each athlete only sees her own rows.
 - Hosted on GitHub Pages: https://sharonhmin.github.io/cornerwork/
-- `supabase/functions/estimate-food/index.ts`: Edge Function that calls Claude (Haiku) to estimate calories and protein from a food description or photo. Not deployed yet; needs an `ANTHROPIC_API_KEY` secret. The app falls back to manual entry when it's unavailable.
+- `supabase/functions/estimate-food/index.ts`: Edge Function that calls Claude (Haiku) to estimate calories and protein from a food description or photo. Not deployed yet; needs an `ANTHROPIC_API_KEY` secret. The app doesn't call it yet.
 
 ## Database (see `database/`)
 
-Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_v3.sql`. The current app also needs `schema_v5.sql` (class limit outside camps) `schema_v6.sql` (periods, goals, recovery sessions) and `schema_v7.sql` (data agreement, erase my account). **New changes go in a new numbered file** and must be run by hand in Supabase. Never edit a file that has already been run.
+Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_v3.sql`. The current app also needs `schema_v5.sql` (class limit outside camps) `schema_v6.sql` (periods, goals, recovery sessions) `schema_v7.sql` (data agreement, erase my account) and `schema_v8.sql` (carbs, fat, meal ingredients). **New changes go in a new numbered file** and must be run by hand in Supabase. Never edit a file that has already been run.
 
 - `daily_checkins`: one row per athlete per day (unique `user_id, date`). Weight in kg, sleep hours, period flow, symptoms, six 1-5 ratings where **1 = bad, 5 = good for every scale**.
 - `training_sessions`: one row per session. `category` (combat/run/strength/other), `sport`, `components` (text array), sparring intensity, run fields, `minutes`, `rpe` (0-10), `performance` (worse/expected/better: the answer key for readiness calls).
-- `food_entries` and `food_favorites`: `source` records favorite / ai / manual.
+- `food_entries` (what was eaten) and `food_favorites` (called "My Meals" in the app): calories, protein, carbs, fat, and `ingredients`, a list where each food keeps its amount, unit and numbers per 100 g. `source` records favorite / ai / manual. An empty number means not known, never 0: a day with unknown calories is left out of the fuel check.
 - `camps`: one fight preparation each. Off-season (no camp) is a normal state.
 - `periods`: one row per period, first day to last day.
 - `athlete_profile`: one row per athlete: class limit, daily goals, height, birth year, starting weight.
@@ -41,7 +41,7 @@ Run in order in the Supabase SQL Editor: `schema.sql`, `schema_v2.sql`, `schema_
 - **Strength sessions record exercise, sets, reps and weight**, filled in from last time.
 - **Sessions are logged whole** when they are logged, with component tags, not drill by drill.
 - **Session parts share one internal list**; each sport shows its own labels (e.g. `pads` shows as "Mitts" in boxing, `sparring` as "Rolling" in BJJ).
-- **Food logging has three ways in**: one-tap favorites, AI estimate (editable), manual numbers. Consistency matters more than precision: later, logged intake plus the weight trend will estimate real maintenance.
+- **Food logging**: a usual meal is set up once from its ingredients, then logged in one tap; it can be changed for one day, or swapped to another brand at the same weight. Manual entry takes ingredients or just the numbers. All four macros are shown the same size, with no goal or "left" for carbs and fat. The food list in STEP 10 is from USDA Standard Reference 28 (public domain). Next: search the full USDA database first, then AI for photos and labels, off until each person turns it on. Consistency matters more than precision: later, logged intake plus the weight trend will estimate real maintenance.
 - **Daily goals** (calories, protein, sleep) are saved in `athlete_profile`. Only units are remembered on the phone.
 - **Recovery sessions never count as training days.**
 - **Pace**: up to 1% a week is the default. The athlete can choose 1 to 1.5%. Above that is refused, and so is any weight below 18.5 kg per square metre of height.

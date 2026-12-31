@@ -87,7 +87,7 @@
     p.hint { margin: 4px 0 12px; }
     /* A "card" is a section between two thin lines, not a box */
     .card { padding: 20px 0; border-bottom: 1px solid var(--line); }
-    form.card:not(#food-form) { border-bottom: none; }
+    form.card { border-bottom: none; }
     .card + button.primary, .card + button.secondary { margin-top: 20px; }
     /* The one exception: a warning that must not be missed gets a colored block */
     .card.alert { background: var(--warn-soft); border: none; border-radius: 12px; padding: 16px; margin: 12px 0; }
@@ -285,29 +285,40 @@
     /* ================= FOOD ================= */
     .totals { display: flex; gap: 10px; }
     .totals div { flex: 1; }
-    .totals strong { display: block; font-size: 24px; }
+    .totals strong { display: block; font-size: 22px; white-space: nowrap; }
     .totals span { color: var(--muted); font-size: 13px; }
-    /* Favorites: one per line, and the list scrolls once it gets long */
-    .fav-list { max-height: 270px; overflow-y: auto; }
-    .fav {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 13px 2px;
-      border: none; border-bottom: 1px solid var(--line); background: none; color: var(--text);
-      font-family: inherit; font-size: 15px; text-align: left; cursor: pointer;
-    }
-    .fav:last-child { border-bottom: none; }
-    .fav small { white-space: nowrap; }
-    .fav small { color: var(--muted); }
-    .fav .remove { color: var(--bad); font-weight: 700; }
+    /* A food or meal on one line: its name and numbers, then a button */
+    .food-line { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+    .food-line:last-child { border-bottom: none; }
+    .food-line button.plain { flex: 1; min-width: 0; padding: 11px 0; }
+    .food-line small, .food-row small { display: block; color: var(--muted); font-size: 13px; }
+    .round { flex: none; width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--fig-soft); color: var(--fig); display: grid; place-items: center; font-size: 22px; font-family: inherit; cursor: pointer; }
+    .round:active { opacity: 0.6; }
+    .round:disabled { opacity: 0.4; }
+    /* One ingredient: name, then its amount and unit, then what that adds up to */
+    .food-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .food-row .topbar { gap: 14px; }
+    .food-row .topbar strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .food-row .topbar .link { flex: none; min-height: 32px; }
+    .amount-row { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+    .amount-row input[type=number] { flex: 0 1 72px; text-align: center; padding: 10px 2px; }
+    .amount-row .choices { flex: 1; min-width: 0; }
+    .amount-row .bar-row label { padding: 11px 3px; font-size: 14px; }
+    @media (max-width: 350px) { .amount-row { gap: 4px; } .amount-row .round { width: 38px; height: 38px; } .amount-row input[type=number] { flex-basis: 54px; } }
+    .swap { margin-top: 10px; padding: 4px 12px 12px; border-radius: 10px; background: var(--field); }
+    .swap button.plain { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .four { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
+    #meal-form { display: flex; flex-direction: column; }
+    #meal-form > * { flex: none; }
+    #b-name-card.first { order: -1; border-bottom: none; padding-bottom: 14px; }   /* a new meal starts with its name */
+    /* The total and the button stay in view while the list scrolls */
+    .meal-foot { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); z-index: 2; margin-top: 12px; padding: 12px 0 calc(20px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+    .meal-foot .message { margin: 4px 0; min-height: 0; }
+    .meal-foot button.primary { margin-top: 6px; }
     .entry { display: flex; justify-content: space-between; align-items: center; gap: 8px;
              border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 15px; }
     .entry:last-child { border-bottom: none; }
     .entry span { color: var(--muted); font-size: 13px; }
-    .ai-note { font-size: 14px; color: var(--muted); margin-top: 8px; }
-    .photo-btn {
-      display: flex; align-items: center; justify-content: center;
-      border: 1px solid var(--line); border-radius: 12px;
-      font-size: 15px; font-weight: 700; cursor: pointer; padding: 14px;
-    }
 
     /* ================= CAMP AND TRENDS ================= */
     .stat-grid div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
@@ -623,7 +634,7 @@
   </button>
   <button class="menu-option" data-open="sheet-food">
     <svg class="icon"><use href="#i-food"/></svg>
-    <div><strong>Food</strong><span>Favorites, AI estimate or numbers</span></div>
+    <div><strong>Food</strong><span>My Meals or manual entry</span></div>
   </button>
   <button class="menu-option" data-open="sheet-train">
     <svg class="icon"><use href="#i-combat"/></svg>
@@ -961,7 +972,7 @@
 </div>
 
 
-<!-- FOOD -->
+<!-- FOOD: the day, your saved meals, and what you logged -->
 <div class="sheet" id="sheet-food">
   <div class="grabber"></div>
   <div class="sheet-head"><h2>Food</h2><button class="close-btn" data-close aria-label="Close">✕</button></div>
@@ -970,53 +981,17 @@
     <label class="field" for="f-date">Date</label>
     <input type="date" id="f-date">
     <div class="gap"></div>
-    <div class="totals">
-      <div class="kcal"><strong id="f-total-kcal">0</strong><span>kcal</span></div>
-      <div><strong id="f-total-protein">0</strong><span>g protein</span></div>
-    </div>
+    <div class="totals" id="f-totals"></div>
+    <p class="hint" id="f-missing" style="margin:8px 0 0" hidden></p>
+    <div class="gap"></div>
+    <button type="button" class="primary" id="f-add">Add Food</button>
   </div>
 
   <div class="card">
-    <label class="field">Meal</label>
-    <div class="choices" id="f-meal"></div>
+    <div class="topbar"><h2 style="margin:0">My Meals</h2><button type="button" class="link" id="f-new-meal">New Meal</button></div>
+    <p class="hint">Tap + to log one. Tap its name to change it first.</p>
+    <div id="f-meals"><span class="hint">Loading...</span></div>
   </div>
-
-  <!-- WAY 1: one-tap favorites -->
-  <div class="card">
-    <div class="topbar"><h2 style="margin:0">Favorites</h2><button class="link" id="f-manage">Edit</button></div>
-    <p class="hint">Tap to log it under the meal above.</p>
-    <div class="fav-list" id="f-favorites"><span class="hint">Loading...</span></div>
-  </div>
-
-  <!-- WAY 2 + 3: describe it for the AI, or type the numbers -->
-  <form class="card" id="food-form">
-    <h2 id="food-form-title">Add Food</h2>
-    <label class="field" for="f-description">What did you eat?</label>
-    <textarea id="f-description" placeholder="2 eggs, 1 slice sourdough, half an avocado"></textarea>
-    <div class="gap"></div>
-    <div class="row">
-      <label class="photo-btn" for="f-photo">Add photo</label>
-      <button type="button" class="secondary" id="f-estimate">Estimate with AI</button>
-    </div>
-    <input type="file" id="f-photo" accept="image/*" capture="environment" hidden>
-    <div class="ai-note" id="f-photo-name"></div>
-    <div class="ai-note" id="f-ai-note"></div>
-    <div class="gap"></div>
-    <p class="hint">Or type the numbers, e.g. from a label.</p>
-    <div class="row">
-      <div><label class="field" for="f-calories">Calories</label>
-        <input type="number" id="f-calories" inputmode="numeric" placeholder="kcal"></div>
-      <div><label class="field" for="f-protein">Protein (g)</label>
-        <input type="number" id="f-protein" step="0.1" inputmode="decimal" placeholder="g"></div>
-    </div>
-    <div class="gap"></div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:15px">
-      <input type="checkbox" id="f-save-fav"> Also save as a favorite
-    </label>
-    <div class="gap"></div>
-    <button class="primary" type="submit" id="food-submit">Log Food</button>
-    <div id="food-message" class="message"></div>
-  </form>
 
   <div class="card">
     <h2>Logged</h2>
@@ -1025,6 +1000,63 @@
     <button type="button" class="secondary" id="f-complete">That's Everything I Ate</button>
     <p class="hint" style="margin-bottom:0">Tap when you're done for the day. Days without it don't count for or against you.</p>
   </div>
+</div>
+
+
+<!-- ONE MEAL: used to add food, set up a meal, change a meal before logging it, or fix an entry -->
+<div class="sheet" id="sheet-meal">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2 id="b-title">Manual Entry</h2><button class="close-btn" data-close aria-label="Back to Food">✕</button></div>
+  <form id="meal-form">
+    <p class="hint" id="b-date" hidden></p>
+    <div class="choices" id="b-mode"></div>
+
+    <div id="b-by-food">
+      <div class="card">
+        <label class="field" for="b-search">Add a Food</label>
+        <input type="text" id="b-search" autocomplete="off" placeholder="Berries, or 100 g berries, 50 g granola">
+        <div id="b-found"></div>
+        <button type="button" class="link" id="b-label-open" style="margin-top:12px">Not in the list? Add it from its label</button>
+        <div id="b-label" hidden>
+          <h2 style="margin-top:16px">From the Label</h2>
+          <label class="field" for="l-name">Name</label>
+          <input type="text" id="l-name" maxlength="80" placeholder="Brand and food">
+          <div class="gap"></div>
+          <label class="field" for="l-grams">One serving weighs (g)</label>
+          <input type="number" id="l-grams" step="any" min="0" inputmode="decimal" placeholder="Leave empty if it doesn't say">
+          <div class="gap"></div>
+          <p class="hint">Numbers for one serving:</p>
+          <div class="four" id="l-numbers"></div>
+          <div class="gap"></div>
+          <button type="button" class="secondary" id="l-add">Add This Food</button>
+          <div id="label-message" class="message"></div>
+        </div>
+      </div>
+      <div id="b-foods"></div>
+    </div>
+
+    <div class="card" id="b-by-number"><div class="four" id="n-numbers"></div></div>
+
+    <div class="card" id="b-name-card">
+      <label class="field" for="b-name">Name</label>
+      <input type="text" id="b-name" maxlength="120">
+    </div>
+
+    <div class="card">
+      <label class="field" id="b-meal-label">Meal</label>
+      <div class="choices" id="b-meal"></div>
+      <label class="tick" id="b-keep-line" style="margin-top:8px"><input type="checkbox" id="b-keep"> <span id="b-keep-text"></span></label>
+    </div>
+
+    <div class="meal-foot">
+      <div class="totals" id="b-totals"></div>
+      <p class="hint" id="b-missing" style="margin:6px 0 0" hidden></p>
+      <div id="meal-message" class="message"></div>
+      <button class="primary" type="submit" id="b-log">Log</button>
+      <button type="button" class="link" id="b-save-only" style="display:block;margin:14px auto 0">Save Without Logging</button>
+      <button type="button" class="link" id="b-delete" style="display:block;margin:14px auto 0">Delete From My Meals</button>
+    </div>
+  </form>
 </div>
 
 
@@ -1352,8 +1384,6 @@ makeChoices("p-moods", MOODS, true);
 makeChoices("x-range", [["42","6 weeks"], ["90","3 months"], ["180","6 months"]], false);
 setChoice("x-range", "42");
 
-makeChoices("f-meal", MEALS, false);
-
 makeChoices("s-time", [["am","AM"], ["pm","PM"]], false);
 makeChoices("s-category", CATEGORIES, false);
 makeChoices("s-sport", SPORTS, false);
@@ -1458,7 +1488,7 @@ function openSheet(id, date) {
   document.body.style.overflow = "hidden";   // stop the page behind from scrolling
   ["m-date", "f-date", "s-date", "p-date"].forEach(function (input) { $(input).value = date || todayLocal(); });
   if (id === "sheet-morning") prepareMorning();
-  if (id === "sheet-food")    { stopEditingFood(); loadFood(); }
+  if (id === "sheet-food")    loadFood();
   if (id === "sheet-train" && editingSession) stopEditingSession();
   if (id === "sheet-period")  preparePeriod();
   if (id === "sheet-settings") prepareSettings();
@@ -1466,6 +1496,8 @@ function openSheet(id, date) {
   if (id === "sheet-how") showHow();
 }
 function closeSheets() {
+  // The meal panel sits on top of Food, so ✕ goes back there
+  if (mealOpen) { mealOpen = false; openSheet("sheet-food", $("f-date").value); return; }
   document.querySelectorAll(".sheet.open").forEach(function (s) { s.classList.remove("open"); });
   $("backdrop").classList.remove("open");
   document.body.style.overflow = "";
@@ -2051,52 +2083,353 @@ $("p-day-form").addEventListener("submit", async function (event) {
 
 // =====================================================================
 // STEP 10: FOOD
-// Three ways in: tap a favorite, describe it for an AI estimate, or
-// type the numbers. The sheet stays open so you can log several items.
+// Most athletes eat by a formula: the same bowl every morning. So a meal is
+// set up once from its ingredients, then logged with one tap.
+//   My Meals     = saved meals (table food_favorites)
+//   Logged       = what you ate that day (table food_entries)
+//   "draft"      = the one meal open in the second panel, until you save it
 // =====================================================================
-let favorites = [];
-let managingFavs = false;
-let aiUsed = false;
-let foodEntries = [];      // what is logged on the day shown
-let editingFood = null;    // the entry being fixed, or null when adding a new one
 
+// ----- The starter food list -----
+// Each line: name, group (what it can be swapped for), [kcal, protein, carbs, fat] per 100 g,
+// the usual amount, and how many grams one cup, slice or egg weighs.
+// From the USDA food database (Standard Reference 28), except the Trader Joe's granola,
+// which comes from a nutrition website. Mixed berries is the average of three berries.
+const FOODS = [
+  ["Egg, whole", "egg", [143, 12.6, 0.7, 9.5], "2 egg", {egg: 50}],
+  ["Egg white", "egg", [52, 10.9, 0.7, 0.2], "3 egg", {egg: 33, cup: 243}],
+  ["Greek yogurt, nonfat", "yogurt", [59, 10.2, 3.6, 0.4], "170 g", {cup: 245}],
+  ["Greek yogurt, low fat", "yogurt", [73, 9.9, 3.9, 1.9], "170 g", {cup: 245}],
+  ["Greek yogurt, whole milk", "yogurt", [97, 9, 4, 5], "170 g", {cup: 245}],
+  ["Yogurt, plain, low fat", "yogurt", [63, 5.2, 7, 1.6], "170 g", {cup: 245}],
+  ["Cottage cheese, 1%", "yogurt", [72, 12.4, 2.7, 1], "113 g", {cup: 226}],
+  ["Cottage cheese, 2%", "yogurt", [81, 10.4, 4.8, 2.3], "113 g", {cup: 226}],
+  ["Milk, skim", "milk", [34, 3.4, 5, 0.1], "1 cup", {cup: 245}],
+  ["Milk, 2%", "milk", [50, 3.3, 4.8, 2], "1 cup", {cup: 244}],
+  ["Milk, whole", "milk", [61, 3.1, 4.8, 3.2], "1 cup", {cup: 244}],
+  ["Soy milk, unsweetened", "milk", [33, 2.9, 1.7, 1.6], "1 cup", {cup: 243}],
+  ["Almond milk, unsweetened", "milk", [15, 0.6, 0.6, 1.1], "1 cup", {cup: 262}],
+  ["Cheddar cheese", "cheese", [404, 22.9, 3.1, 33.3], "30 g", {}],
+  ["Mozzarella, part skim", "cheese", [254, 24.3, 2.8, 15.9], "30 g", {}],
+  ["Feta cheese", "cheese", [264, 14.2, 4.1, 21.3], "30 g", {cup: 150}],
+  ["Parmesan, grated", "cheese", [420, 28.4, 13.9, 27.8], "1 tbsp", {tbsp: 5}],
+  ["Cream cheese", "spread", [350, 6.2, 5.5, 34.4], "1 tbsp", {tbsp: 14.5}],
+  ["Protein powder, whey", "powder", [352, 78.1, 6.2, 1.6], "30 g", {}],
+  ["Protein powder, soy", "powder", [388, 55.6, 28.9, 5.6], "45 g", {scoop: 45}],
+  ["Chicken breast, cooked", "poultry", [165, 31, 0, 3.6], "150 g", {}],
+  ["Chicken breast, raw", "poultry raw", [120, 22.5, 0, 2.6], "150 g", {}],
+  ["Chicken thigh, no skin, cooked", "poultry", [179, 24.8, 0, 8.2], "150 g", {}],
+  ["Chicken thigh, no skin, raw", "poultry raw", [121, 19.7, 0, 4.1], "150 g", {}],
+  ["Turkey breast, cooked", "poultry", [147, 30.1, 0, 2.1], "150 g", {}],
+  ["Ground turkey, 93% lean, cooked", "mince", [213, 27.1, 0, 11.6], "120 g", {}],
+  ["Ground turkey, 93% lean, raw", "mince raw", [150, 18.7, 0, 8.3], "150 g", {}],
+  ["Ground beef, 93% lean, cooked", "mince", [209, 28.9, 0, 9.5], "120 g", {}],
+  ["Ground beef, 93% lean, raw", "mince raw", [152, 20.9, 0, 7], "150 g", {}],
+  ["Ground beef, 85% lean, cooked", "mince", [256, 27.7, 0, 15.3], "120 g", {}],
+  ["Steak, sirloin, lean, cooked", "meat", [183, 30.6, 0, 5.8], "150 g", {}],
+  ["Pork tenderloin, cooked", "meat", [143, 26.2, 0, 3.5], "150 g", {}],
+  ["Bacon, cooked", "meat", [468, 33.9, 1.7, 35.1], "2 slice", {slice: 11.5}],
+  ["Ham, sliced, lean", "deli", [100, 16.9, 0.6, 3.4], "3 slice", {slice: 23}],
+  ["Turkey breast, deli slices", "deli", [100, 16.3, 2.3, 2.4], "3 slice", {slice: 15}],
+  ["Salmon, farmed, cooked", "fish", [206, 22.1, 0, 12.3], "150 g", {}],
+  ["Salmon, farmed, raw", "fish raw", [208, 20.4, 0, 13.4], "150 g", {}],
+  ["Salmon, wild, cooked", "fish", [182, 25.4, 0, 8.1], "150 g", {}],
+  ["Tuna, light, canned in water", "fish", [86, 19.4, 0, 1], "85 g", {}],
+  ["Tuna, white, canned in water", "fish", [128, 23.6, 0, 3], "85 g", {}],
+  ["Cod, cooked", "fish", [105, 22.8, 0, 0.9], "150 g", {}],
+  ["Tilapia, cooked", "fish", [128, 26.1, 0, 2.6], "1 fillet", {fillet: 87}],
+  ["Shrimp, cooked", "fish", [99, 24, 0.2, 0.3], "100 g", {}],
+  ["Tofu, firm", "soy", [144, 17.3, 2.8, 8.7], "126 g", {}],
+  ["Tempeh", "soy", [192, 20.3, 7.6, 10.8], "100 g", {cup: 166}],
+  ["Edamame, cooked", "beans", [121, 11.9, 8.9, 5.2], "1 cup", {cup: 155}],
+  ["Black beans, cooked", "beans", [132, 8.9, 23.7, 0.5], "0.5 cup", {cup: 172}],
+  ["Kidney beans, cooked", "beans", [127, 8.7, 22.8, 0.5], "0.5 cup", {cup: 177}],
+  ["Chickpeas, cooked", "beans", [164, 8.9, 27.4, 2.6], "0.5 cup", {cup: 164}],
+  ["Lentils, cooked", "beans", [116, 9, 20.1, 0.4], "0.5 cup", {cup: 198}],
+  ["Hummus", "spread", [166, 7.9, 14.3, 9.6], "2 tbsp", {tbsp: 15}],
+  ["Rice, white, cooked", "grain", [130, 2.7, 28.2, 0.3], "180 g", {cup: 158}],
+  ["Rice, white, dry", "grain dry", [365, 7.1, 80, 0.7], "60 g", {cup: 185}],
+  ["Rice, brown, cooked", "grain", [123, 2.7, 25.6, 1], "180 g", {cup: 202}],
+  ["Rice, brown, dry", "grain dry", [367, 7.5, 76.2, 3.2], "60 g", {cup: 185}],
+  ["Quinoa, cooked", "grain", [120, 4.4, 21.3, 1.9], "180 g", {cup: 185}],
+  ["Quinoa, dry", "grain dry", [368, 14.1, 64.2, 6.1], "60 g", {cup: 170}],
+  ["Couscous, cooked", "grain", [112, 3.8, 23.2, 0.2], "160 g", {cup: 157}],
+  ["Pasta, cooked", "grain", [158, 5.8, 30.9, 0.9], "180 g", {cup: 124}],
+  ["Pasta, dry", "grain dry", [371, 13, 74.7, 1.5], "75 g", {}],
+  ["Pasta, whole wheat, cooked", "grain", [149, 6, 30.1, 1.7], "180 g", {cup: 117}],
+  ["Rice noodles, cooked", "grain", [108, 1.8, 24, 0.2], "180 g", {cup: 176}],
+  ["Egg noodles, cooked", "grain", [138, 4.5, 25.2, 2.1], "160 g", {cup: 160}],
+  ["Oats, dry", "cereal", [379, 13.2, 67.7, 6.5], "50 g", {cup: 81}],
+  ["Granola, oats and honey", "granola", [421, 10.6, 73.7, 11.6], "50 g", {cup: 96}],
+  ["Trader Joe's Almond Butter Granola", "granola", [446, 10.8, 61.5, 18.5], "50 g", {cup: 97.5}],
+  ["Bread, sourdough or French", "bread", [272, 10.8, 51.9, 2.4], "1 slice", {slice: 50}],
+  ["Bread, whole wheat", "bread", [252, 12.4, 42.7, 3.5], "1 slice", {slice: 32}],
+  ["Bread, white", "bread", [266, 8.8, 49.4, 3.3], "1 slice", {slice: 29}],
+  ["Bread, multigrain", "bread", [265, 13.4, 43.3, 4.2], "1 slice", {slice: 26}],
+  ["Pita bread, white", "bread", [275, 9.1, 55.7, 1.2], "1 pita", {pita: 60}],
+  ["Bagel, plain", "bread", [264, 10.6, 52.4, 1.3], "1 bagel", {bagel: 99}],
+  ["English muffin", "bread", [227, 8.9, 44.2, 1.7], "1 muffin", {muffin: 57}],
+  ["Tortilla, flour", "bread", [306, 8.2, 49.4, 8], "1 tortilla", {tortilla: 48}],
+  ["Tortilla, corn", "bread", [222, 5.7, 46.6, 2.5], "2 tortilla", {tortilla: 26}],
+  ["Rice cakes, plain", "snack", [387, 8.2, 81.5, 2.8], "2 cake", {cake: 9}],
+  ["Potato, baked, with skin", "potato", [93, 2.5, 21.1, 0.1], "200 g", {potato: 173}],
+  ["Potato, boiled, no skin", "potato", [87, 1.9, 20.1, 0.1], "200 g", {cup: 156}],
+  ["Sweet potato, baked", "potato", [90, 2, 20.7, 0.1], "200 g", {cup: 200}],
+  ["Corn, cooked", "veg", [96, 3.4, 21, 1.5], "100 g", {ear: 103}],
+  ["Mixed berries, fresh or frozen", "fruit", [46, 0.7, 11.1, 0.5], "100 g", {cup: 148}],
+  ["Strawberries", "fruit", [32, 0.7, 7.7, 0.3], "100 g", {cup: 152}],
+  ["Blueberries", "fruit", [57, 0.7, 14.5, 0.3], "100 g", {cup: 148}],
+  ["Raspberries", "fruit", [52, 1.2, 11.9, 0.7], "100 g", {cup: 123}],
+  ["Banana", "fruit", [89, 1.1, 22.8, 0.3], "1 banana", {banana: 118}],
+  ["Apple", "fruit", [52, 0.3, 13.8, 0.2], "1 apple", {apple: 182}],
+  ["Orange", "fruit", [47, 0.9, 11.8, 0.1], "1 orange", {orange: 131}],
+  ["Kiwi", "fruit", [61, 1.1, 14.7, 0.5], "1 kiwi", {kiwi: 69}],
+  ["Mango", "fruit", [60, 0.8, 15, 0.4], "100 g", {cup: 165}],
+  ["Pineapple", "fruit", [50, 0.5, 13.1, 0.1], "100 g", {cup: 165}],
+  ["Grapes", "fruit", [69, 0.7, 18.1, 0.2], "100 g", {cup: 151}],
+  ["Pear", "fruit", [57, 0.4, 15.2, 0.1], "1 pear", {pear: 178}],
+  ["Watermelon", "fruit", [30, 0.6, 7.5, 0.1], "150 g", {cup: 152}],
+  ["Dates, medjool", "dried fruit", [277, 1.8, 75, 0.1], "2 date", {date: 24}],
+  ["Raisins", "dried fruit", [299, 3.1, 79.2, 0.5], "30 g", {cup: 145}],
+  ["Avocado", "fat", [160, 2, 8.5, 14.7], "0.5 avocado", {avocado: 136}],
+  ["Almond butter", "nut butter", [614, 21, 18.8, 55.5], "1 tbsp", {tbsp: 16}],
+  ["Peanut butter", "nut butter", [598, 22.2, 22.3, 51.4], "1 tbsp", {tbsp: 16}],
+  ["Almonds", "nuts", [579, 21.1, 21.6, 49.9], "30 g", {cup: 143}],
+  ["Cashews", "nuts", [553, 18.2, 30.2, 43.9], "30 g", {}],
+  ["Walnuts", "nuts", [654, 15.2, 13.7, 65.2], "30 g", {cup: 117}],
+  ["Chia seeds", "seeds", [486, 16.5, 42.1, 30.7], "15 g", {}],
+  ["Flaxseed", "seeds", [534, 18.3, 28.9, 42.2], "1 tbsp", {tbsp: 10.3}],
+  ["Pumpkin seeds", "seeds", [559, 30.2, 10.7, 49], "30 g", {cup: 129}],
+  ["Olive oil", "oil", [884, 0, 0, 100], "1 tbsp", {tbsp: 13.5, tsp: 4.5}],
+  ["Avocado oil", "oil", [884, 0, 0, 100], "1 tbsp", {tbsp: 14, tsp: 4.7}],
+  ["Coconut oil", "oil", [892, 0, 0, 99.1], "1 tbsp", {tbsp: 13.6, tsp: 4.5}],
+  ["Butter", "oil", [717, 0.8, 0.1, 81.1], "1 tbsp", {tbsp: 14.2, tsp: 4.7}],
+  ["Honey", "sweet", [304, 0.3, 82.4, 0], "1 tbsp", {tbsp: 21, tsp: 7}],
+  ["Maple syrup", "sweet", [260, 0, 67, 0.1], "1 tbsp", {tbsp: 20, tsp: 6.7}],
+  ["Jam", "sweet", [278, 0.4, 68.9, 0.1], "1 tbsp", {tbsp: 20, tsp: 6.7}],
+  ["Sugar", "sweet", [387, 0, 100, 0], "1 tsp", {tsp: 4.2}],
+  ["Broccoli, cooked", "veg", [35, 2.4, 7.2, 0.4], "100 g", {cup: 156}],
+  ["Spinach, raw", "veg", [23, 2.9, 3.6, 0.4], "50 g", {cup: 30}],
+  ["Carrots, raw", "veg", [41, 0.9, 9.6, 0.2], "100 g", {cup: 128}],
+  ["Cucumber", "veg", [15, 0.7, 3.6, 0.1], "100 g", {cup: 104}],
+  ["Tomatoes", "veg", [18, 0.9, 3.9, 0.2], "100 g", {cup: 180}],
+  ["Bell pepper, red", "veg", [31, 1, 6, 0.3], "100 g", {cup: 149}],
+  ["Onion, raw", "veg", [40, 1.1, 9.3, 0.1], "50 g", {cup: 160}],
+  ["Mushrooms, raw", "veg", [22, 3.1, 3.3, 0.3], "70 g", {cup: 70}],
+  ["Green beans, cooked", "veg", [35, 1.9, 7.9, 0.3], "100 g", {cup: 125}],
+  ["Asparagus, cooked", "veg", [22, 2.4, 4.1, 0.2], "100 g", {cup: 180}],
+  ["Romaine lettuce", "veg", [17, 1.2, 3.3, 0.3], "50 g", {cup: 47}],
+  ["Zucchini, cooked", "veg", [15, 1.1, 2.7, 0.4], "100 g", {cup: 180}],
+  ["Peas, cooked", "veg", [78, 5.2, 14.3, 0.3], "80 g", {cup: 160}],
+  ["Kimchi", "veg", [15, 1.1, 2.4, 0.5], "50 g", {cup: 150}],
+  ["Pasta sauce, tomato", "sauce", [50, 1.4, 7.4, 1.6], "125 g", {cup: 264}],
+  ["Salsa", "sauce", [29, 1.5, 6.6, 0.2], "2 tbsp", {tbsp: 18}],
+  ["Soy sauce", "sauce", [53, 8.1, 4.9, 0.6], "1 tbsp", {tbsp: 16, tsp: 5.3}],
+  ["Ketchup", "sauce", [101, 1, 27.4, 0.1], "1 tbsp", {tbsp: 17}],
+  ["Mayonnaise", "sauce", [680, 1, 0.6, 74.8], "1 tbsp", {tbsp: 13.8}],
+  ["Dark chocolate, 70-85%", "snack", [598, 7.8, 45.9, 42.6], "30 g", {}],
+  ["Popcorn, air-popped", "snack", [387, 12.9, 77.8, 4.5], "3 cup", {cup: 8}],
+  ["Orange juice", "drink", [45, 0.7, 10.4, 0.2], "1 cup", {cup: 248}],
+  ["Beer", "drink", [43, 0.5, 3.5, 0], "1 can", {can: 356}],
+  ["Red wine", "drink", [85, 0.1, 2.6, 0], "1 glass", {glass: 147}]
+];
+
+const NUMBERS = [["kcal","kcal"], ["protein","protein"], ["carbs","carbs"], ["fat","fat"]];   // always in this order
+const NUMBER_FIELDS = [["Calories","kcal"], ["Protein (g)","g"], ["Carbs (g)","g"], ["Fat (g)","g"]];
+
+makeChoices("b-mode", [["foods","Ingredients"], ["numbers","Just the Numbers"]], false);
+makeChoices("b-meal", MEALS, false);
+["l", "n"].forEach(function (box) {   // the same four boxes for a label and for "Just the Numbers"
+  $(box + "-numbers").innerHTML = NUMBER_FIELDS.map(function (f, i) {
+    return '<div><label class="field" for="' + box + '-' + i + '">' + f[0] + '</label>' +
+           '<input type="number" id="' + box + '-' + i + '" step="any" min="0" inputmode="decimal" placeholder="' + f[1] + '"></div>';
+  }).join("");
+});
+
+let myMeals = [];
+let foodEntries = [];      // what is logged on the day shown
+let ownFoods = [];         // foods added from a label before, so they can be found again
+let draft = null;
+let mealOpen = false;      // the second panel is open: ✕ goes back to Food
+
+
+// ----- Numbers -----
+// Four numbers in a row: [kcal, protein, carbs, fat]. null means "not known", which is not the same as 0.
+function rowNumbers(row) {
+  return [row.calories, row.protein_g, row.carbs_g, row.fat_g].map(function (x) { return toNumber(x); });
+}
+function numberColumns(v) {   // how the four numbers are saved
+  const one = function (x) { return x === null ? null : Math.round(x * 10) / 10; };
+  return { calories: v[0] === null ? null : Math.round(v[0]), protein_g: one(v[1]), carbs_g: one(v[2]), fat_g: one(v[3]) };
+}
+// One ingredient's numbers: its amount in grams times the numbers per 100 g
+function foodNumbers(f) {
+  const grams = (toNumber(f.n) || 0) * f.units[f.unit];
+  return f.v.map(function (x) { return x === null ? null : x * grams / 100; });
+}
+// Calories are only known when every part is known. Otherwise a day would look lower than it was.
+function addUp(list) {
+  return [0, 1, 2, 3].map(function (k) {
+    const known = list.filter(function (v) { return v[k] !== null; });
+    if (!known.length || (k === 0 && known.length < list.length)) return null;
+    return known.reduce(function (sum, v) { return sum + v[k]; }, 0);
+  });
+}
+function numbersText(v) {   // "371 kcal · 24 g protein · 48 g carbs · 10 g fat"
+  return '<span class="kcal">' + (v[0] === null ? "–" : Math.round(v[0]).toLocaleString()) + ' kcal · </span>' +
+         [1, 2, 3].filter(function (k) { return k === 1 || v[k] !== null; })
+                  .map(function (k) { return (v[k] === null ? "–" : Math.round(v[k])) + " g " + NUMBERS[k][1]; }).join(" · ");
+}
+function totalsHtml(v) {    // all four, the same size, with no goal or color on any of them
+  return v.map(function (x, k) {
+    return '<div' + (k ? "" : ' class="kcal"') + '><strong>' + (x === null ? "–" : Math.round(x).toLocaleString() + (k ? " g" : "")) + '</strong><span>' + NUMBERS[k][1] + '</span></div>';
+  }).join("");
+}
+// "Lunch · 540 kcal · 35 g protein"
+function foodDetail(e) { return (e.meal ? labelFor(MEALS, e.meal) + ' · ' : '') + numbersText(rowNumbers(e)); }
+
+
+// ----- Finding a food -----
+function toFood(line) {   // one line of the list becomes an ingredient, with its usual amount
+  const usual = line[3].split(" ");
+  // At most three units, so they fit on one row
+  const units = Object.assign({}, line[4], { g: 1 }, Object.keys(line[4]).length < 2 ? { oz: 28.35 } : {});
+  return { name: line[0], group: line[1], v: line[2], units: units, n: Number(usual[0]), unit: usual[1] };
+}
+const ALL_FOODS = FOODS.map(toFood);
+
+// "Mixed Berries" and "berry" should match, so compare simple forms of each word
+function foodWords(text) {
+  return text.toLowerCase().replace(/['’]/g, "").split(/[^a-z0-9%]+/).filter(function (w) { return w && !["a", "an", "of", "the", "some", "and", "or", "with"].includes(w); })
+    .map(function (w) { return w.replace(/ies$/, "y").replace(/oes$/, "o").replace(/s$/, ""); });
+}
+function findFoods(text) {
+  const wanted = foodWords(text);
+  if (!wanted.length) return [];
+  return ownFoods.concat(ALL_FOODS).map(function (f, order) {
+    const words = foodWords(f.name);
+    if (!wanted.every(function (w) { return words.some(function (x) { return x.startsWith(w); }); })) return null;
+    // Whole words first ("pea" before "peanut"), then names that start with it
+    const whole = wanted.every(function (w) { return words.includes(w); });
+    return { food: f, rank: (whole ? 0 : 1000) + (words[0].startsWith(wanted[0]) ? 0 : 500) + order };
+  }).filter(Boolean).sort(function (a, b) { return a.rank - b.rank; }).map(function (x) { return x.food; });
+}
+
+// "100 g berries, 2 eggs and half an avocado" becomes one food per part.
+// A part we can't find comes back as its text, so she can add it from a label.
+const UNIT_WORDS = { gram: "g", grams: "g", ounce: "oz", ounces: "oz", cups: "cup", slices: "slice", tablespoon: "tbsp", tablespoons: "tbsp", teaspoon: "tsp", teaspoons: "tsp", scoops: "scoop" };
+function readFoods(text) {
+  return text.split(/,|\n|\+|\band\b/i).map(function (part) { return part.trim(); }).filter(Boolean).map(function (part) {
+    const m = part.toLowerCase().match(/^(half|\d+\s*\/\s*\d+|\d*\.?\d+)?\s*(?:(g|grams?|oz|ounces?|cups?|slices?|tbsp|tablespoons?|tsp|teaspoons?|scoops?)\b)?\s*(.*)$/);
+    const found = findFoods(m[3])[0];
+    if (!found) return part;
+    const f = Object.assign({}, found);
+    if (m[1]) {
+      const bits = m[1].split("/"), n = m[1] === "half" ? 0.5 : bits.length === 2 ? Number(bits[0]) / Number(bits[1]) : Number(m[1]);
+      const unit = UNIT_WORDS[m[2]] || m[2], own = Object.keys(f.units)[0];
+      if (unit && f.units[unit]) { f.n = n; f.unit = unit; }
+      else if (!unit && n < 10) { if (own !== "g") { f.n = n; f.unit = own; } }   // "2 eggs"
+      else if (!unit) { f.n = n; f.unit = "g"; }                                  // "150 chicken"
+    }
+    return f;
+  });
+}
+
+
+// ----- The Food panel -----
 $("f-date").addEventListener("change", loadFood);
 
 async function loadFood() {
   const date = $("f-date").value || todayLocal();
-  const entries = await db.from("food_entries").select("*").eq("date", date).order("created_at", { ascending: true });
+  const [entries, day, meals, recent] = await Promise.all([
+    db.from("food_entries").select("*").eq("date", date).order("created_at", { ascending: true }),
+    db.from("daily_checkins").select("*").eq("date", date).limit(1),
+    db.from("food_favorites").select("*").order("name"),
+    db.from("food_entries").select("*").order("created_at", { ascending: false }).limit(300)
+  ]);
+  if (date !== ($("f-date").value || todayLocal())) return;   // she picked another day while this was loading
   if (entries.error) {
     $("f-entries").innerHTML = '<span class="hint">Could not load.</span>';
   } else {
-    let kcal = 0, protein = 0;
     foodEntries = entries.data;
-    entries.data.forEach(function (e) { kcal += e.calories || 0; protein += Number(e.protein_g) || 0; });
-    $("f-total-kcal").textContent = Math.round(kcal).toLocaleString();
-    $("f-total-protein").textContent = Math.round(protein);
-    $("f-entries").innerHTML = entries.data.length === 0
+    const numbers = foodEntries.map(rowNumbers);
+    // The day so far: add what is known, and say so when something is missing
+    $("f-totals").innerHTML = totalsHtml([0, 1, 2, 3].map(function (k) { return numbers.reduce(function (sum, v) { return sum + (v[k] || 0); }, 0); }));
+    const missing = numbers.filter(function (v) { return v[2] === null || v[3] === null; }).length;
+    $("f-missing").hidden = !missing;
+    $("f-missing").textContent = missing + (missing === 1 ? " entry has" : " entries have") + " no carbs or fat saved, so those totals are low.";
+    $("f-entries").innerHTML = foodEntries.length === 0
       ? '<span class="hint">Nothing logged yet.</span>'
-      : entries.data.map(function (e) {
+      : foodEntries.map(function (e) {
           return '<div class="entry"><div>' + escapeHtml(e.description || "Food") +
                  '<br><span>' + foodDetail(e) + '</span></div>' +
                  '<div style="white-space:nowrap"><button type="button" class="small" data-edit-entry="' + e.id + '">Edit</button> ' +
                  '<button type="button" class="small" data-delete-entry="' + e.id + '">Remove</button></div></div>';
         }).join("");
   }
-  const day = await db.from("daily_checkins").select("*").eq("date", date).limit(1);
   showFoodComplete(!!(day.data && day.data.length && day.data[0].food_complete));
-  await loadFavorites();
+  myMeals = meals.data || [];
+  renderMyMeals();
+
+  // Foods she typed from a label live inside her meals and entries. Collect them, newest first.
+  const seen = {};
+  ownFoods = [];
+  (recent.data || []).concat(myMeals).forEach(function (row) {
+    (row.ingredients || []).forEach(function (f) {
+      if (f.own && !seen[f.name]) { seen[f.name] = true; ownFoods.push(f); }
+    });
+  });
 }
 
-// "Lunch · 540 kcal · 35 g"
-function foodDetail(e) {
-  return (e.meal ? labelFor(MEALS, e.meal) + ' · ' : '') + '<span class="kcal">' + (e.calories ?? "–") + ' kcal · </span>' + (e.protein_g ?? "–") + ' g protein';
+function renderMyMeals() {
+  $("f-meals").innerHTML = myMeals.length === 0
+    ? '<span class="hint">None yet. Tap New Meal to set up something you eat often, like your usual breakfast.</span>'
+    : myMeals.map(function (m) {
+        return '<div class="food-line"><button type="button" class="plain" data-open-meal="' + m.id + '">' + escapeHtml(m.name) + '<small>' + numbersText(rowNumbers(m)) + '</small></button>' +
+               '<button type="button" class="round" data-log-meal="' + m.id + '" aria-label="Log ' + escapeHtml(m.name) + '"><svg class="icon"><use href="#i-plus"/></svg></button></div>';
+      }).join("");
 }
+
+// A sensible first guess for which meal this is. She can always change it.
+function mealNow() {
+  const hour = new Date().getHours();
+  return hour < 11 ? "breakfast" : hour < 15 ? "lunch" : hour >= 17 && hour < 22 ? "dinner" : "snack";
+}
+
+$("f-meals").addEventListener("click", async function (event) {
+  const open = event.target.closest("[data-open-meal]"), log = event.target.closest("[data-log-meal]");
+  const find = function (id) { return myMeals.find(function (m) { return String(m.id) === id; }); };
+  if (open) openMeal("use", find(open.dataset.openMeal));
+  if (log) {
+    const m = find(log.dataset.logMeal);
+    log.disabled = true;   // so a double tap logs it once
+    const result = await db.from("food_entries").insert(Object.assign({
+      user_id: currentUser.id, date: $("f-date").value, meal: m.meal || mealNow(), description: m.name, source: "favorite", ingredients: m.ingredients
+    }, numberColumns(rowNumbers(m))));
+    log.disabled = false;
+    if (result.error) { toast("Not logged. Try again."); return; }
+    toast("Logged " + m.name + " ✓");
+    loadFood();
+    loadToday();
+  }
+});
+
+$("f-entries").addEventListener("click", async function (event) {
+  const edit = event.target.closest("[data-edit-entry]"), remove = event.target.closest("[data-delete-entry]");
+  if (edit) openMeal("edit", foodEntries.find(function (e) { return String(e.id) === edit.dataset.editEntry; }));
+  if (remove) {
+    const result = await db.from("food_entries").delete().eq("id", remove.dataset.deleteEntry);
+    toast(result.error ? "Not removed. Try again." : "Removed");
+    loadFood();
+    loadToday();
+  }
+});
 
 // GOAL: tell "ate very little" apart from "forgot to log the rest".
 let foodComplete = false;
 function showFoodComplete(yes) {
   foodComplete = yes;
-  $("f-complete").textContent = yes ? "Day complete ✓ (tap to undo)" : "That's Everything I Ate";
+  $("f-complete").textContent = yes ? "Day Complete ✓ (Tap to Undo)" : "That's Everything I Ate";
 }
 $("f-complete").addEventListener("click", async function () {
   const row = { user_id: currentUser.id, date: $("f-date").value, food_complete: !foodComplete };
@@ -2106,155 +2439,253 @@ $("f-complete").addEventListener("click", async function () {
   loadToday();
 });
 
-function startEditingFood(e) {
-  editingFood = e;
-  $("f-description").value = e.description || "";
-  $("f-calories").value = e.calories ?? "";
-  $("f-protein").value = e.protein_g ?? "";
-  setChoice("f-meal", e.meal);
-  $("food-form-title").textContent = "Edit Food";
-  $("food-submit").textContent = "Save Changes";
-  $("food-form").scrollIntoView();
-}
-function stopEditingFood() {
-  if (!editingFood) return;
-  editingFood = null;
-  ["f-description", "f-calories", "f-protein"].forEach(function (id) { $(id).value = ""; });
-  $("food-form-title").textContent = "Add Food";
-  $("food-submit").textContent = "Log Food";
+
+// ----- One meal: add, set up, change or fix -----
+// task: "add"   = enter food for this day
+//       "setup" = save a new meal to use again
+//       "use"   = a saved meal, maybe changed for one day
+//       "edit"  = fix something already logged
+$("f-add").addEventListener("click", function () { openMeal("add"); });
+$("f-new-meal").addEventListener("click", function () { openMeal("setup"); });
+
+function openMeal(task, row) {
+  const byFood = !row || !!(row.ingredients && row.ingredients.length);
+  // Copy the ingredients, so changing them here doesn't change the saved meal
+  draft = { task: task, row: row || null, foods: byFood && row ? JSON.parse(JSON.stringify(row.ingredients)) : [], swap: null, found: [] };
+  const date = $("f-date").value || todayLocal();
+  openSheet("sheet-meal", date);
+  mealOpen = true;
+  $("b-title").textContent = { add: "Manual Entry", setup: "New Meal", edit: "Edit Food" }[task] || row.name;
+  $("b-date").hidden = date === todayLocal() || task === "setup";
+  $("b-date").textContent = "For " + prettyDate(date);
+  setChoice("b-mode", byFood ? "foods" : "numbers");
+  $("b-mode").hidden = !!row;
+  $("b-name").value = row ? row.name || row.description || "" : "";
+  setChoice("b-meal", (row && row.meal) || mealNow());
+  $("b-meal-label").textContent = task === "setup" ? "Usually Eaten At" : "Meal";
+  $("b-keep").checked = false;
+  $("b-keep-line").hidden = task === "setup";
+  $("b-keep-text").textContent = task === "use" ? "Keep my changes for next time" : "Save to My Meals";
+  $("b-save-only").hidden = task !== "setup";
+  $("b-delete").hidden = task !== "use";
+  $("b-delete").textContent = "Delete From My Meals";
+  $("b-search").value = "";
+  showNumbers("n", row ? rowNumbers(row) : [null, null, null, null]);
+  showMessage("meal-message", "", "ok");
+  openLabel(false);
+  showFound();
+  showDraft();
 }
 
-async function loadFavorites() {
-  const result = await db.from("food_favorites").select("*").order("name");
-  favorites = result.data || [];
-  renderFavorites();
+function byFoods() { return getChoice("b-mode") === "foods"; }
+function showNumbers(box, v) { v.forEach(function (x, i) { $(box + "-" + i).value = x ?? ""; }); }
+function readNumbers(box) { return [0, 1, 2, 3].map(function (i) { return toNumber($(box + "-" + i).value); }); }
+function draftNumbers() { return byFoods() ? addUp(draft.foods.map(foodNumbers)) : readNumbers("n"); }
+function draftName() {   // "Mixed berries, Granola" when she didn't name it
+  return $("b-name").value.trim() || (byFoods() ? draft.foods.map(function (f) { return f.name.split(",")[0]; }).join(", ").slice(0, 120) : "") || "Food";
 }
-function renderFavorites() {
-  if (favorites.length === 0) {
-    $("f-favorites").innerHTML = '<span class="hint">None yet. Log a food and tick "Also save as a favorite".</span>';
-    return;
-  }
-  $("f-favorites").innerHTML = favorites.map(function (f) {
-    return '<button type="button" class="fav" data-fav="' + f.id + '">' + (managingFavs ? '<span class="remove">×</span>' : '') +
-           '<span style="flex:1">' + escapeHtml(f.name) + '</span> <small><span class="kcal">' + (f.calories ?? "–") + ' kcal · </span>' + (f.protein_g ?? "–") + ' g</small></button>';
+
+// Draw the whole list again. Used when foods are added, removed or swapped.
+function showDraft() {
+  $("b-by-food").hidden = !byFoods();
+  $("b-by-number").hidden = byFoods();
+  $("b-name-card").classList.toggle("first", draft.task === "setup" || !byFoods());
+  $("b-foods").innerHTML = draft.foods.map(function (f, k) {
+    const name = escapeHtml(f.name);
+    return '<div class="food-row" data-row="' + k + '"><div class="topbar"><strong>' + name + '</strong>' +
+      '<button type="button" class="link" data-act="swap" aria-expanded="' + (draft.swap === k) + '" aria-label="Swap ' + name + '">Swap</button>' +
+      '<button type="button" class="link" data-act="remove" aria-label="Remove ' + name + '">Remove</button></div>' +
+      '<div class="amount-row"><button type="button" class="round" data-act="less" aria-label="Less ' + name + '">−</button>' +
+      '<input type="number" step="any" min="0" inputmode="decimal" value="' + f.n + '" aria-label="Amount of ' + name + '">' +
+      '<button type="button" class="round" data-act="more" aria-label="More ' + name + '">+</button>' +
+      '<div class="choices" id="b-unit-' + k + '"></div></div><small></small>' + (draft.swap === k ? swapHtml(f) : "") + '</div>';
   }).join("");
+  draft.foods.forEach(function (f, k) {
+    makeChoices("b-unit-" + k, Object.keys(f.units).map(function (u) { return [u, u]; }), false);
+    setChoice("b-unit-" + k, f.unit);
+  });
+  showDraftNumbers();
 }
-$("f-manage").addEventListener("click", function () {
-  managingFavs = !managingFavs;
-  $("f-manage").textContent = managingFavs ? "Done" : "Edit";
-  renderFavorites();
-});
+// Only the numbers. Used while she types, so the keyboard stays open.
+function showDraftNumbers() {
+  draft.foods.forEach(function (f, k) { document.querySelector('[data-row="' + k + '"] > small').innerHTML = numbersText(foodNumbers(f)); });
+  const v = draftNumbers(), some = byFoods() ? draft.foods.length : v.some(function (x) { return x !== null; });
+  $("b-totals").innerHTML = totalsHtml(some ? v : [0, 0, 0, 0]);
+  $("b-missing").hidden = !(some && v[0] === null);
+  $("b-missing").textContent = "Calories are missing, so this day won't count in your fuel check.";
+  $("b-name").placeholder = draft.task === "setup" ? "Granola bowl" : byFoods() ? "Optional" : "Burrito bowl";
+  showMessage("meal-message", "", "ok");
+  showLogButton();
+}
+function showLogButton() {
+  const meal = labelFor(MEALS, getChoice("b-meal"));
+  $("b-log").textContent = draft.task === "edit" ? "Save Changes" : (draft.task === "setup" ? "Save and Log " : "Log ") + meal;
+}
 
-// WAY 1: tap a favorite (or delete it in Edit mode)
-$("f-favorites").addEventListener("click", async function (event) {
-  const button = event.target.closest("[data-fav]");
+// Another product, same weight. This is how a brand changes while the formula stays.
+function swapOptions(f) {
+  return ownFoods.concat(ALL_FOODS).filter(function (o) { return o.group && o.group === f.group && o.name !== f.name; }).slice(0, 5).map(function (o) {
+    const grams = (toNumber(f.n) || 0) * f.units[f.unit], sameUnit = f.unit === "g" || (o.units[f.unit] && f.unit !== "serving");
+    // Keep "2 slices" as 2 slices. Otherwise keep the weight.
+    return Object.assign({}, o, sameUnit && o.units[f.unit] ? { n: f.n, unit: f.unit } : o.units.g ? { n: Math.round(grams), unit: "g" } : {});
+  });
+}
+function swapHtml(f) {
+  return '<div class="swap">' + swapOptions(f).map(function (o, i) {
+    return '<button type="button" class="plain" data-act="pick" data-pick="' + i + '">' + escapeHtml(o.name) + '<small>' + o.n + " " + o.unit + " · " + numbersText(foodNumbers(o)) + '</small></button>';
+  }).join("") + '<button type="button" class="link" data-act="label" style="margin-top:12px">Another brand: add it from its label</button></div>';
+}
+
+$("b-foods").addEventListener("click", function (event) {
+  const button = event.target.closest("[data-act]");
   if (!button) return;
-  const fav = favorites.find(function (f) { return String(f.id) === button.dataset.fav; });
-  if (!fav) return;
-  if (managingFavs) {
-    await db.from("food_favorites").delete().eq("id", fav.id);
-    await loadFavorites();
+  const k = Number(button.closest("[data-row]").dataset.row), f = draft.foods[k], act = button.dataset.act;
+  if (act === "less" || act === "more") {
+    const step = f.unit === "g" ? 10 : 0.5;
+    f.n = Math.max(0, Math.round(((toNumber(f.n) || 0) + (act === "more" ? step : -step)) * 100) / 100);
+    button.parentNode.querySelector("input").value = f.n;
+    showDraftNumbers();
     return;
   }
-  const result = await db.from("food_entries").insert({
-    user_id: currentUser.id, date: $("f-date").value, meal: getChoice("f-meal"),
-    description: fav.name, calories: fav.calories, protein_g: fav.protein_g, source: "favorite"
-  });
-  if (result.error) { showMessage("food-message", "Not saved: " + result.error.message, "error"); return; }
-  toast("Logged " + fav.name);
-  loadFood();
-  loadToday();
+  if (act === "swap")   draft.swap = draft.swap === k ? null : k;
+  if (act === "pick")   { draft.foods[k] = swapOptions(f)[Number(button.dataset.pick)]; draft.swap = null; }
+  if (act === "remove") { draft.foods.splice(k, 1); draft.swap = null; }
+  if (act === "label")  { openLabel(true, k); return; }
+  showDraft();
 });
-
-$("f-photo").addEventListener("change", function () {
-  $("f-photo-name").textContent = $("f-photo").files[0] ? "Photo attached." : "";
+$("b-foods").addEventListener("input", function (event) {
+  const row = event.target.closest("[data-row]");
+  if (event.target.type !== "number") return;
+  draft.foods[Number(row.dataset.row)].n = Math.max(0, toNumber(event.target.value) || 0);
+  showDraftNumbers();
 });
+// Changing the unit keeps the weight: 100 g becomes 3.5 oz
+$("b-foods").addEventListener("change", function (event) {
+  if (event.target.type !== "radio") return;
+  const row = event.target.closest("[data-row]"), f = draft.foods[Number(row.dataset.row)];
+  const grams = f.n * f.units[f.unit];
+  f.unit = event.target.value;
+  f.n = f.unit === "g" ? Math.round(grams) : Math.round(grams / f.units[f.unit] * 100) / 100;
+  row.querySelector("input[type=number]").value = f.n;
+  showDraftNumbers();
+});
+$("b-mode").addEventListener("change", showDraft);
+$("b-meal").addEventListener("change", showLogButton);
+$("n-numbers").addEventListener("input", showDraftNumbers);
 
-// Shrink a phone photo to max 1024px so it uploads fast and cheap.
-function photoToBase64(file) {
-  return new Promise(function (resolve, reject) {
-    const img = new Image();
-    img.onload = function () {
-      const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(img.src);
-      resolve(canvas.toDataURL("image/jpeg", 0.8).split(",")[1]);
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
+// ----- Search -----
+// Type one food to pick it, or a whole list with amounts to add everything at once.
+$("b-search").addEventListener("input", showFound);
+function showFound() {
+  const text = $("b-search").value.trim(), parts = text ? readFoods(text) : [];
+  const isList = parts.length > 1 || /^(\d|\.\d|half\b)/i.test(text);
+  draft.found = isList ? parts.filter(function (p) { return typeof p !== "string"; }) : findFoods(text).slice(0, 8);
+  const unknown = isList ? parts.filter(function (p) { return typeof p === "string"; }) : draft.found.length || !text ? [] : [text];
+  $("b-found").innerHTML = draft.found.map(function (f, i) {
+    return '<div class="food-line"><button type="button" class="plain" data-found="' + i + '">' + escapeHtml(f.name) + '<small>' + f.n + " " + f.unit + " · " + numbersText(foodNumbers(f)) + '</small></button>' +
+           '<button type="button" class="round" data-found="' + i + '" aria-label="Add ' + escapeHtml(f.name) + '"><svg class="icon"><use href="#i-plus"/></svg></button></div>';
+  }).join("") +
+  (unknown.length ? '<p class="hint" style="margin:12px 0 0">Not in the list: ' + escapeHtml(unknown.join(", ")) + '.</p>' : "") +
+  (isList && draft.found.length > 1 ? '<button type="button" class="secondary" data-found="all" style="margin-top:12px">Add All ' + draft.found.length + '</button>' : "");
 }
-
-// WAY 2: AI estimate fills in the numbers; you check them.
-$("f-estimate").addEventListener("click", async function () {
-  const description = $("f-description").value.trim();
-  const file = $("f-photo").files[0];
-  if (!description && !file) { showMessage("food-message", "Describe the food or add a photo first.", "error"); return; }
-  $("f-ai-note").textContent = "Estimating...";
-  try {
-    const image = file ? await photoToBase64(file) : null;
-    const result = await db.functions.invoke("estimate-food", { body: { description: description, image: image } });
-    if (result.error || !result.data || result.data.error) throw new Error("not available");
-    $("f-calories").value = result.data.calories;
-    $("f-protein").value = result.data.protein_g;
-    $("f-ai-note").textContent = "AI estimate: " + result.data.summary + ". Adjust if it looks off.";
-    aiUsed = true;
-  } catch (error) {
-    $("f-ai-note").textContent = "AI estimate isn't available right now. Type the numbers instead.";
-  }
+$("b-found").addEventListener("click", function (event) {
+  const button = event.target.closest("[data-found]");
+  if (!button) return;
+  const all = button.dataset.found === "all";
+  draft.foods = draft.foods.concat((all ? draft.found : [draft.found[Number(button.dataset.found)]]).map(function (f) { return Object.assign({}, f); }));
+  // One picked from a longer list: take just that one out of the search box
+  const parts = $("b-search").value.split(/,|\n|\+|\band\b/i).filter(function (p) { return p.trim(); });
+  const rest = all || parts.length < 2 ? [] : parts.filter(function (p) { const f = readFoods(p)[0]; return typeof f === "string" || f.name !== draft.found[Number(button.dataset.found)].name; });
+  $("b-search").value = rest.map(function (p) { return p.trim(); }).join(", ");
+  showMessage("meal-message", "", "ok");
+  showFound();
+  showDraft();
 });
-["f-calories", "f-protein"].forEach(function (id) { $(id).addEventListener("input", function () { aiUsed = false; }); });
-
-// WAY 2 + 3: save
-$("food-form").addEventListener("submit", async function (event) {
+// Enter adds the first match instead of logging the meal
+$("b-search").addEventListener("keydown", function (event) {
+  if (event.key !== "Enter") return;
   event.preventDefault();
-  const description = $("f-description").value.trim();
-  const calories = toNumber($("f-calories").value);
-  const protein  = toNumber($("f-protein").value);
-  if (calories === null && protein === null) {
-    showMessage("food-message", "Add calories or protein, or tap Estimate with AI.", "error");
-    return;
-  }
-  const row = {
-    user_id: currentUser.id, date: $("f-date").value, meal: getChoice("f-meal"),
-    description: description || null, calories: calories !== null ? Math.round(calories) : null,
-    protein_g: protein, source: aiUsed ? "ai" : editingFood ? editingFood.source : "manual"
-  };
-  const result = editingFood
-    ? await db.from("food_entries").update(row).eq("id", editingFood.id)
-    : await db.from("food_entries").insert(row);
-  if (result.error) { showMessage("food-message", "Not saved: " + result.error.message, "error"); return; }
-  if ($("f-save-fav").checked) {
-    await db.from("food_favorites").insert({
-      user_id: currentUser.id, name: description || "Saved meal",
-      calories: calories !== null ? Math.round(calories) : null, protein_g: protein
-    });
-  }
-  ["f-description", "f-calories", "f-protein"].forEach(function (id) { $(id).value = ""; });
-  $("f-photo").value = "";
-  $("f-photo-name").textContent = "";
-  $("f-ai-note").textContent = "";
-  $("f-save-fav").checked = false;
-  aiUsed = false;
-  showMessage("food-message", "", "ok");
-  toast(editingFood ? "Saved ✓" : "Logged ✓");
-  stopEditingFood();
-  loadFood();
-  loadToday();
+  const button = $("b-found").querySelector('[data-found="all"]') || $("b-found").querySelector("[data-found]");
+  if (button) button.click();
 });
 
-$("f-entries").addEventListener("click", async function (event) {
-  const edit = event.target.closest("[data-edit-entry]");
-  if (edit) { startEditingFood(foodEntries.find(function (e) { return String(e.id) === edit.dataset.editEntry; })); return; }
-  const button = event.target.closest("[data-delete-entry]");
-  if (!button) return;
-  await db.from("food_entries").delete().eq("id", button.dataset.deleteEntry);
-  stopEditingFood();
-  loadFood();
+// ----- A food that isn't in the list: copy its label once -----
+// "replace" is the ingredient it takes the place of, when it came from Swap.
+function openLabel(open, replace) {
+  $("b-label").hidden = !open;
+  $("b-label-open").hidden = open;
+  draft.replace = replace === undefined ? null : replace;
+  showMessage("label-message", "", "ok");
+  if (!open) return;
+  $("l-name").value = "";
+  $("l-grams").value = "";
+  showNumbers("l", [null, null, null, null]);
+  $("b-label").scrollIntoView({ block: "center" });
+  $("l-name").focus({ preventScroll: true });
+}
+$("b-label-open").addEventListener("click", function () { openLabel(true); });
+$("l-add").addEventListener("click", function () {
+  const name = $("l-name").value.trim(), grams = toNumber($("l-grams").value), v = readNumbers("l");
+  if (!name) { showMessage("label-message", "Give it a name first.", "error"); return; }
+  if (v.every(function (x) { return x === null; })) { showMessage("label-message", "Copy at least one number from the label.", "error"); return; }
+  if (badNumbers(v) || (grams !== null && (grams <= 0 || grams > 5000))) { showMessage("label-message", "One of these numbers doesn't look right.", "error"); return; }
+  // Without a weight, one serving counts as "100", and only servings can be picked
+  const size = grams || 100, old = draft.replace === null ? null : draft.foods[draft.replace];
+  const food = { name: name, own: true, group: old ? old.group : null, units: grams ? { serving: grams, g: 1, oz: 28.35 } : { serving: 100 }, n: 1, unit: "serving",
+                 v: v.map(function (x) { return x === null ? null : Math.round(x / size * 100 * 100) / 100; }) };
+  if (old && grams && old.units.g) { food.n = Math.round((toNumber(old.n) || 0) * old.units[old.unit]); food.unit = "g"; }   // same weight as before
+  if (old) draft.foods[draft.replace] = food; else draft.foods.push(food);
+  ownFoods = [food].concat(ownFoods.filter(function (f) { return f.name !== name; }));
+  draft.swap = null;
+  $("b-search").value = "";
+  openLabel(false);
+  showFound();
+  showDraft();
+});
+function badNumbers(v) { return v.some(function (x, k) { return x !== null && !(x >= 0 && x <= (k ? 1000 : 10000)); }); }
+
+// ----- Save -----
+$("meal-form").addEventListener("submit", function (event) { event.preventDefault(); saveMeal(true); });
+$("b-save-only").addEventListener("click", function () { saveMeal(false); });
+
+async function saveMeal(logIt) {
+  const v = draftNumbers(), task = draft.task, problem = function (text) { showMessage("meal-message", text, "error"); };
+  if (!$("b-label").hidden && ($("l-name").value.trim() || readNumbers("l").some(function (x) { return x !== null; }))) return problem("Tap Add This Food first, or clear the label.");
+  if (byFoods() && !draft.foods.length) return problem("Add at least one food first.");
+  if (!byFoods() && v.every(function (x) { return x === null; })) return problem("Add at least one number.");
+  if (badNumbers(v)) return problem("One of these numbers doesn't look right.");
+
+  const meal = getChoice("b-meal"), name = draftName();
+  const shared = Object.assign({ user_id: currentUser.id, meal: meal, ingredients: byFoods() ? draft.foods : null }, numberColumns(v));
+  const keep = $("b-keep").checked || task === "setup";
+  $("b-log").disabled = $("b-save-only").disabled = true;   // so a double tap saves once
+
+  // 1. The saved meal, when there is something to keep
+  let result = { error: null };
+  if (keep) {
+    const saved = Object.assign({ name: name }, shared);
+    result = task === "use" ? await db.from("food_favorites").update(saved).eq("id", draft.row.id) : await db.from("food_favorites").insert(saved);
+    // If step 2 fails and she taps again, don't save the meal a second time
+    if (!result.error) { $("b-keep").checked = false; if (task === "setup") draft.task = "add"; }
+  }
+  // 2. The entry for this day
+  if (!result.error && logIt) {
+    const entry = Object.assign({ date: $("f-date").value, description: name, source: task === "edit" ? draft.row.source : task === "use" ? "favorite" : "manual" }, shared);
+    result = task === "edit" ? await db.from("food_entries").update(entry).eq("id", draft.row.id) : await db.from("food_entries").insert(entry);
+  }
+  $("b-log").disabled = $("b-save-only").disabled = false;
+  if (result.error) return problem("Not saved: " + result.error.message);
+  toast(!logIt || task === "edit" ? "Saved ✓" : "Logged ✓");
+  closeSheets();   // back to Food
   loadToday();
+}
+
+$("b-delete").addEventListener("click", async function () {
+  // First tap asks, second tap deletes. What she logged before stays.
+  if ($("b-delete").textContent !== "Tap Again to Delete") { $("b-delete").textContent = "Tap Again to Delete"; return; }
+  const result = await db.from("food_favorites").delete().eq("id", draft.row.id);
+  toast(result.error ? "Not deleted. Try again." : "Deleted");
+  if (!result.error) closeSheets();
 });
 
 
@@ -3490,7 +3921,7 @@ $("about-logout").addEventListener("click", async function () { await db.auth.si
 // ----- Your data: download and erase -----
 // Every table that holds something she logged. A new table must be added here too.
 const DATA_TABLES = [["athlete_profile","About you and goals"], ["daily_checkins","Daily check-ins"], ["periods","Periods"], ["food_entries","Food"],
-                     ["food_favorites","Favorite foods"], ["training_sessions","Training"], ["camps","Camps"]];
+                     ["food_favorites","My Meals"], ["training_sessions","Training"], ["camps","Camps"]];
 
 function prepareData() {
   $("data-actions").hidden = !(profileReady && !aboutMissing());
@@ -3514,7 +3945,7 @@ async function everyRow(table) {
 
 // One box in the spreadsheet. Quotes keep commas and line breaks inside their box.
 function csvBox(value) {
-  let text = value === null || value === undefined ? "" : Array.isArray(value) ? value.join(", ") : String(value);
+  let text = value === null || value === undefined ? "" : Array.isArray(value) ? value.map(function (x) { return x && x.name ? x.n + " " + x.unit + " " + x.name : x; }).join(", ") : String(value);
   if (typeof value === "string" && /^[=+@-]/.test(text)) text = "'" + text;   // stops a note like "=1+1" from running as a formula
   return '"' + text.replace(/"/g, '""') + '"';
 }
@@ -3733,8 +4164,10 @@ function howSections() {
       p("The lowest sleep goal you can set is " + MIN_SLEEP_GOAL + " hours, the minimum sleep doctors advise for adults. In a small study of people on a diet, the same people lost more muscle and less fat when they slept less.") +
       p("In " + name("Your Week") + ", being within " + pct(CLOSE_ENOUGH) + " of a food goal counts as meeting it. You'll see a note about recovery if you average under " + SHORT_SLEEP_HOURS + " hours of sleep and you've also trained " + MANY_TRAINING_DAYS + " or more days, lost weight fast or had low energy.")],
 
-    ["Food estimates from AI",
-      p("When you tap " + name("Estimate with AI") + ", it guesses the calories and protein from your photo or description. It can't see the oil in the pan, so check the numbers before you save them. A label or a kitchen scale will be closer.")],
+    ["Where food numbers come from",
+      p("The food list uses average numbers from the US Department of Agriculture. A few aren't in its list: the Trader Joe's granola comes from a nutrition website, and mixed berries is the average of three berries. Your brand can differ, so add it from its label if you eat it often.") +
+      p("Raw and cooked food have separate lines, because rice soaks up water and meat loses it. Weigh it the way the name says.") +
+      p("Being a little off is fine. What helps most is logging the same way every day. If a food has no calories saved, we leave that day out instead of counting it as zero.")],
 
     ["Where We Made Our Own Call",
       p("Research doesn't give an exact number for everything, and most studies on cutting weight were done on men. Where we had to choose, we chose the careful side:") +
@@ -3758,6 +4191,7 @@ function howSections() {
         ["https://doi.org/10.1371/journal.pone.0108460", "ten Haaf and Weijs 2014, resting burn in athletes", "the formula"],
         ["https://doi.org/10.1007/s40279-023-01896-z", "O'Neill 2023, comparing formulas in athletes", "why we picked that one"],
         ["https://www.fao.org/3/y5686e/y5686e07.htm", "UN food agency, human energy needs", "everyday burn"],
+        ["https://fdc.nal.usda.gov/", "US Department of Agriculture, food data", "the food list"],
         ["https://pmc.ncbi.nlm.nih.gov/articles/PMC10818145/", "2024 Compendium of Physical Activities", "training burn"],
         ["https://pmc.ncbi.nlm.nih.gov/articles/PMC7323940/", "Evenson 2020, accuracy of Garmin watches", "watch calories"],
         ["https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/", "Watson 2015, sleep for adults", "the 7-hour minimum"],
