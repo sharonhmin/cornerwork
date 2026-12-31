@@ -406,16 +406,26 @@
   <section id="login-view" hidden>
     <div style="height:10vh"></div>
     <h1 style="font-size:40px">CornerWork</h1>
-    <p class="hint" style="font-size:16px">Weight, cycle, fuel and training. All in one place.</p>
+    <p class="hint" style="font-size:16px">For women who fight and have to make weight.</p>
     <div class="card" style="margin-top:24px">
       <h2>Sign in</h2>
-      <p class="hint">We'll email you a sign-in link. No password needed.</p>
+      <p class="hint">You'll get an email with a sign-in link.</p>
       <form id="login-form">
         <input type="email" id="login-email" placeholder="you@example.com" required>
         <div style="height:12px"></div>
         <button class="primary" type="submit">Send me a link</button>
       </form>
       <div id="login-message" class="message"></div>
+      <!-- GOAL: sign in inside the home screen app. On an iPhone the emailed link opens
+           in Safari, and Safari can't sign the app in. A typed code can.
+           Hidden until an email has been sent. -->
+      <form id="code-form" style="margin-top:20px" hidden>
+        <label class="field" for="login-code">Code from the email</label>
+        <input type="text" id="login-code" inputmode="numeric" autocomplete="one-time-code" required>
+        <div style="height:12px"></div>
+        <button class="primary" type="submit">Sign in with code</button>
+        <div id="code-message" class="message"></div>
+      </form>
     </div>
   </section>
 
@@ -1392,16 +1402,61 @@ $("t-period").addEventListener("click", function () { openSheet("sheet-period");
 // =====================================================================
 // STEP 7: SIGN IN / SIGN OUT
 // =====================================================================
+// Which address the last email went to. Saved on the phone, because the app may
+// reload while she is away reading the email.
+const CODE_LASTS_MS = 60 * 60 * 1000;   // Supabase's codes last one hour
+function emailWaiting() {
+  const [email, sentAt] = getSetting("codeSent", "").split("|");
+  return email && Date.now() - Number(sentAt) < CODE_LASTS_MS ? email : "";
+}
+function showCodeForm() {
+  const email = emailWaiting();
+  $("code-form").hidden = !email;
+  if (email) $("login-email").value = email;
+}
+
+// Say what went wrong in plain words
+function signInProblem(error) {
+  if (error.code === "over_email_send_rate_limit") return "Too many sign-in emails were sent. Wait a bit, then try again.";
+  if (error.code === "otp_expired") return "That code is wrong or too old. Check it, or send a new email.";
+  if (error.code === "otp_disabled" || error.code === "signup_disabled") return "This email isn't on the tester list. Ask the person who invited you to add it.";
+  return "That didn't work: " + error.message;
+}
+
 $("login-form").addEventListener("submit", async function (event) {
   event.preventDefault();
+  const email = $("login-email").value.trim();
   showMessage("login-message", "Sending...", "ok");
   const result = await db.auth.signInWithOtp({
-    email: $("login-email").value.trim(),
-    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    email: email,
+    options: {
+      emailRedirectTo: window.location.origin + window.location.pathname,
+      shouldCreateUser: false   // invite-only: just people already added in Supabase
+    }
   });
-  showMessage("login-message", result.error ? "Couldn't send the link: " + result.error.message : "Check your email and tap the link.",
-              result.error ? "error" : "ok");
+  if (result.error) { showMessage("login-message", signInProblem(result.error), "error"); return; }
+  saveSetting("codeSent", email + "|" + Date.now());
+  showMessage("login-message", "Email sent. If you opened CornerWork from your home screen, type the code below. In a browser, tap the link.", "ok");
+  showCodeForm();
 });
+
+$("code-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  showMessage("code-message", "Checking...", "ok");
+  const result = await db.auth.verifyOtp({
+    email: emailWaiting() || $("login-email").value.trim(),
+    token: $("login-code").value.replace(/\D/g, ""),   // keep only the digits
+    type: "email"
+  });
+  if (result.error) { showMessage("code-message", signInProblem(result.error), "error"); return; }
+  // Signed in: onAuthStateChange below opens the app. Tidy up for next time.
+  saveSetting("codeSent", "");
+  $("login-code").value = "";
+  showMessage("code-message", "", "ok");
+  showMessage("login-message", "", "ok");
+  showCodeForm();
+});
+showCodeForm();
 $("logout-btn").addEventListener("click", async function () { await db.auth.signOut(); });
 
 // Show one of three: sign in, "About you", or the app itself.
