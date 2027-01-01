@@ -2424,10 +2424,10 @@ const FOODS = [
 const NUMBERS = [["kcal","kcal"], ["protein","protein"], ["carbs","carbs"], ["fat","fat"]];   // always in this order
 const NUMBER_FIELDS = [["Calories","kcal"], ["Protein (g)","g"], ["Carbs (g)","g"], ["Fat (g)","g"]];
 
-makeChoices("b-mode", [["foods","Ingredients"], ["numbers","Just the Numbers"]], false);
+makeChoices("b-mode", [["foods","Ingredients"], ["numbers","Macros"]], false);
 makeChoices("b-meal", MEALS, false);
 makeChoices("b-oil", [["none","None"], ["little","A little"], ["lot","A lot"]], false);
-["l", "n"].forEach(function (box) {   // the same four boxes for a label and for "Just the Numbers"
+["l", "n"].forEach(function (box) {   // the same four boxes for a label and for "Macros"
   $(box + "-numbers").innerHTML = NUMBER_FIELDS.map(function (f, i) {
     return '<div><label class="field" for="' + box + '-' + i + '">' + f[0] + '</label>' +
            '<input type="number" id="' + box + '-' + i + '" step="any" min="0" inputmode="decimal" placeholder="' + f[1] + '"></div>';
