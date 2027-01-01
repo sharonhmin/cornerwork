@@ -319,6 +319,16 @@
     #meal-form > * { flex: none; }
     #b-name-card.first { order: -1; border-bottom: none; padding-bottom: 14px; }   /* a new meal starts with its name */
     /* The total and the button stay in view while the list scrolls */
+    /* Three ways to add food, side by side */
+    .ways { display: flex; gap: 8px; }
+    .ways button { flex: 1; min-width: 0; padding: 12px 4px; border: none; border-radius: 12px; background: var(--btn); color: var(--btn-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .ways .icon { display: block; margin: 0 auto 4px; }
+    .ways button:disabled { opacity: 0.4; }
+    .shot { display: block; width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+    #l-photo { object-fit: contain; max-height: 180px; }
+    /* After a photo, what the AI found comes first and the search box last */
+    .guessed #b-by-food:not([hidden]) { display: flex; flex-direction: column; }
+    .guessed #b-by-food > .card { order: 2; }
     .meal-foot { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); z-index: 2; margin-top: 12px; padding: 12px 0 calc(20px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
     .meal-foot .message { margin: 4px 0; min-height: 0; }
     .meal-foot button.primary { margin-top: 6px; }
@@ -433,6 +443,9 @@
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7L7.5 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 7.5h3.5l1.5-2.5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-label" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8M8 11h8M8 14h5M8 17h5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 20zM14 6.5l3.5 3.5"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></symbol>
 </svg>
 
@@ -865,6 +878,11 @@
         <div class="choices" id="u-distance"></div>
       </div>
       <div class="card">
+        <h2>AI Food Estimates</h2>
+        <p class="hint">Fills in your food from a photo of the meal or its label. Photos and descriptions go to Anthropic, without your name, weight or cycle.</p>
+        <label class="tick"><input type="checkbox" id="set-ai"> Use AI for food photos</label>
+      </div>
+      <div class="card">
         <h2>Your Data</h2>
         <p class="hint">What is stored, who can see it, and how to download or erase it.</p>
         <button type="button" class="secondary" data-open="sheet-data">See Your Data Options</button>
@@ -880,12 +898,13 @@
   <div class="sheet-head"><h2>Your Data</h2><button type="button" class="close-btn" data-close aria-label="Close">✕</button></div>
   <div class="card">
     <h2>What Is Stored</h2>
-    <p>Onward stores your email address, the date you agreed to this notice, and the information you enter: height, birth year, weight, sleep, energy, food, training, periods, cycle type (including birth control), symptoms, mood, notes, camps and goals. If you send feedback, your phone and browser type are saved with it.</p>
+    <p>Onward stores your email address, the date you agreed to this notice, and the information you enter: height, birth year, weight, sleep, energy, food, training, periods, cycle type (including birth control), symptoms, mood, notes, camps and goals. If you send feedback, your phone and browser type are saved with it. Onward also stores whether you have turned on AI food estimates and how many you use each day.</p>
     <p>Your email address, height, birth year and starting weight are required to get started in the app. Everything else is optional, but the more you log, the more useful and accurate Onward can be for you.</p>
   </div>
   <div class="card">
     <h2>How It Is Used</h2>
-    <p>Your data is used to show you your own numbers and to check that your weight plan is safe. Sharon Min, who created Onward, also uses it to assess how well the app works, such as how often people weigh in and whether weight predictions were accurate. It is not sold, used for advertising or used to train AI. The food you log is not sent to an AI company.</p>
+    <p>Your data is used to show you your own numbers and to check that your weight plan is safe. Sharon Min, who created Onward, also uses it to assess how well the app works, such as how often people weigh in and whether weight predictions were accurate. It is not sold, used for advertising or used to train AI.</p>
+    <p>AI food estimates are off unless you turn them on. When they are on, the meal photos, label photos and food descriptions you submit for an estimate are sent to Anthropic, the company that provides the AI. Onward does not send your name, email address, weight or cycle with them, and does not keep the photos. Anthropic does not use them to train AI and deletes them within 30 days, unless it must keep them longer by law or to investigate misuse. You can turn AI off in Settings at any time.</p>
   </div>
   <div class="card">
     <h2>Medical Disclaimer</h2>
@@ -917,7 +936,7 @@
   <div class="card">
     <h2>Who Has Access to Your Data</h2>
     <p>Other athletes and your coach cannot see anything you log. As the creator of the app, Sharon Min has full access to the database, and looks at it to fix problems you report, act on other feedback you give and check how well the app works.</p>
-    <p>Supabase stores the database, which is encrypted in storage and in transit. GitHub and jsDelivr deliver the app and can see your internet address, but not what you log. Resend sends your sign-in emails and can see your email address.</p>
+    <p>Supabase stores the database, which is encrypted in storage and in transit. GitHub and jsDelivr deliver the app and can see your internet address, but not what you log. Resend sends your sign-in emails and can see your email address. When you search the full food database, the words you search for are sent to the US Department of Agriculture, without anything that says who you are.</p>
   </div>
 </div>
 
@@ -1051,7 +1070,15 @@
     <div class="totals" id="f-totals"></div>
     <p class="hint" id="f-missing" style="margin:8px 0 0" hidden></p>
     <div class="gap"></div>
-    <button type="button" class="primary" id="f-add">Add Food</button>
+    <label class="field">Add Food</label>
+    <div class="ways">
+      <button type="button" id="f-photo"><svg class="icon"><use href="#i-photo"/></svg>Photo</button>
+      <button type="button" id="f-label"><svg class="icon"><use href="#i-label"/></svg>Label</button>
+      <button type="button" id="f-add"><svg class="icon"><use href="#i-edit"/></svg>Manual</button>
+    </div>
+    <div id="photo-message" class="message" role="status"></div>
+    <!-- Opens the phone's own menu: take a photo, or pick one -->
+    <input type="file" id="photo-pick" accept="image/*" hidden>
   </div>
 
   <div class="card">
@@ -1070,12 +1097,28 @@
 </div>
 
 
+<!-- THE AI QUESTION: shown the first time someone taps a photo button -->
+<div class="sheet" id="sheet-ai">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2>Use AI to Estimate Food?</h2></div>
+  <p>Your photo or description goes to Anthropic, the company that provides the AI, without your name, weight or cycle. Onward doesn't keep the photo.</p>
+  <p>Estimates can be wrong, so you check every one before it's logged. Try to keep people out of the photo.</p>
+  <p class="hint">You can turn this off in Settings at any time.</p>
+  <button type="button" class="primary" id="ai-yes">Turn On AI</button>
+  <div style="height:10px"></div>
+  <button type="button" class="secondary" id="ai-no">Not Now</button>
+  <div id="ai-message" class="message"></div>
+</div>
+
+
 <!-- ONE MEAL: used to add food, set up a meal, change a meal before logging it, or fix an entry -->
 <div class="sheet" id="sheet-meal">
   <div class="grabber"></div>
   <div class="sheet-head"><h2 id="b-title">Manual Entry</h2><button class="close-btn" data-close aria-label="Back to Food">✕</button></div>
   <form id="meal-form">
     <p class="hint" id="b-date" hidden></p>
+    <img class="shot" id="b-photo" alt="Your photo" hidden>
+    <p class="hint" id="b-note" hidden></p>
     <div class="choices" id="b-mode"></div>
 
     <div id="b-by-food">
@@ -1086,6 +1129,12 @@
         <button type="button" class="link" id="b-label-open" style="margin-top:12px">Not in the list? Add it from its label</button>
         <div id="b-label" hidden>
           <h2 style="margin-top:16px">From the Label</h2>
+          <div id="l-shot" hidden>
+            <img class="shot" id="l-photo" alt="Your photo of the label">
+            <p class="hint">Check these numbers against the label, then tap Add This Food.</p>
+          </div>
+          <button type="button" class="secondary" id="l-scan">Take a Photo of the Label</button>
+          <div class="gap"></div>
           <label class="field" for="l-name">Name</label>
           <input type="text" id="l-name" maxlength="80" placeholder="Brand and food">
           <div class="gap"></div>
@@ -1100,6 +1149,11 @@
         </div>
       </div>
       <div id="b-foods"></div>
+      <div class="card" id="b-oil-card" style="order:1" hidden>
+        <label class="field">Cooked in oil or butter?</label>
+        <div class="choices" id="b-oil"></div>
+        <p class="hint" style="margin:8px 0 0">A photo can't show this. A little adds a teaspoon of oil, a lot adds a tablespoon.</p>
+      </div>
     </div>
 
     <div class="card" id="b-by-number"><div class="four" id="n-numbers"></div></div>
@@ -2372,6 +2426,7 @@ const NUMBER_FIELDS = [["Calories","kcal"], ["Protein (g)","g"], ["Carbs (g)","g
 
 makeChoices("b-mode", [["foods","Ingredients"], ["numbers","Just the Numbers"]], false);
 makeChoices("b-meal", MEALS, false);
+makeChoices("b-oil", [["none","None"], ["little","A little"], ["lot","A lot"]], false);
 ["l", "n"].forEach(function (box) {   // the same four boxes for a label and for "Just the Numbers"
   $(box + "-numbers").innerHTML = NUMBER_FIELDS.map(function (f, i) {
     return '<div><label class="field" for="' + box + '-' + i + '">' + f[0] + '</label>' +
@@ -2453,19 +2508,23 @@ function findFoods(text) {
 const UNIT_WORDS = { gram: "g", grams: "g", ounce: "oz", ounces: "oz", cups: "cup", slices: "slice", tablespoon: "tbsp", tablespoons: "tbsp", teaspoon: "tsp", teaspoons: "tsp", scoops: "scoop" };
 function readFoods(text) {
   return text.split(/,|\n|\+|\band\b/i).map(function (part) { return part.trim(); }).filter(Boolean).map(function (part) {
-    const m = part.toLowerCase().match(/^(half|\d+\s*\/\s*\d+|\d*\.?\d+)?\s*(?:(g|grams?|oz|ounces?|cups?|slices?|tbsp|tablespoons?|tsp|teaspoons?|scoops?)\b)?\s*(.*)$/);
-    const found = findFoods(m[3])[0];
-    if (!found) return part;
-    const f = Object.assign({}, found);
-    if (m[1]) {
-      const bits = m[1].split("/"), n = m[1] === "half" ? 0.5 : bits.length === 2 ? Number(bits[0]) / Number(bits[1]) : Number(m[1]);
-      const unit = UNIT_WORDS[m[2]] || m[2], own = Object.keys(f.units)[0];
-      if (unit && f.units[unit]) { f.n = n; f.unit = unit; }
-      else if (!unit && n < 10) { if (own !== "g") { f.n = n; f.unit = own; } }   // "2 eggs"
-      else if (!unit) { f.n = n; f.unit = "g"; }                                  // "150 chicken"
-    }
-    return f;
+    const amount = readAmount(part), found = findFoods(amount.name)[0];
+    return found ? withAmount(found, amount) : part;
   });
+}
+// "100 g berries" becomes { n: 100, unit: "g", name: "berries" }
+function readAmount(part) {
+  const m = part.toLowerCase().match(/^(half|\d+\s*\/\s*\d+|\d*\.?\d+)?\s*(?:(g|grams?|oz|ounces?|cups?|slices?|tbsp|tablespoons?|tsp|teaspoons?|scoops?)\b)?\s*(.*)$/);
+  const bits = (m[1] || "").split("/");
+  return { n: !m[1] ? null : m[1] === "half" ? 0.5 : bits.length === 2 ? Number(bits[0]) / Number(bits[1]) : Number(m[1]), unit: UNIT_WORDS[m[2]] || m[2], name: m[3] };
+}
+function withAmount(food, amount) {
+  const f = Object.assign({}, food), n = amount.n, unit = amount.unit, own = Object.keys(f.units)[0];
+  if (n === null) return f;                                                // no amount typed: keep the usual one
+  if (unit && f.units[unit]) { f.n = n; f.unit = unit; }
+  else if (!unit && n < 10) { if (own !== "g") { f.n = n; f.unit = own; } }   // "2 eggs"
+  else if (!unit) { f.n = n; f.unit = "g"; }                                  // "150 chicken"
+  return f;
 }
 
 
@@ -2584,7 +2643,7 @@ $("f-new-meal").addEventListener("click", function () { openMeal("setup"); });
 function openMeal(task, row) {
   const byFood = !row || !!(row.ingredients && row.ingredients.length);
   // Copy the ingredients, so changing them here doesn't change the saved meal
-  draft = { task: task, row: row || null, foods: byFood && row ? JSON.parse(JSON.stringify(row.ingredients)) : [], swap: null, found: [] };
+  draft = { task: task, row: row || null, foods: byFood && row ? JSON.parse(JSON.stringify(row.ingredients)) : [], swap: null, found: [], usda: null, guess: false };
   const date = $("f-date").value || todayLocal();
   openSheet("sheet-meal", date);
   mealOpen = true;
@@ -2605,6 +2664,7 @@ function openMeal(task, row) {
   $("b-search").value = "";
   showNumbers("n", row ? rowNumbers(row) : [null, null, null, null]);
   showMessage("meal-message", "", "ok");
+  showGuess(null);
   openLabel(false);
   showFound();
   showDraft();
@@ -2719,7 +2779,8 @@ function showFound() {
            '<button type="button" class="round" data-found="' + i + '" aria-label="Add ' + escapeHtml(f.name) + '"><svg class="icon"><use href="#i-plus"/></svg></button></div>';
   }).join("") +
   (unknown.length ? '<p class="hint" style="margin:12px 0 0">Not in the list: ' + escapeHtml(unknown.join(", ")) + '.</p>' : "") +
-  (isList && draft.found.length > 1 ? '<button type="button" class="secondary" data-found="all" style="margin-top:12px">Add All ' + draft.found.length + '</button>' : "");
+  (isList && draft.found.length > 1 ? '<button type="button" class="secondary" data-found="all" style="margin-top:12px">Add All ' + draft.found.length + '</button>' : "") +
+  fullSearchHtml(isList && /[,\n+\d]/.test(text) ? unknown[0] : text);   // "mac and cheese" is one food
 }
 $("b-found").addEventListener("click", function (event) {
   const button = event.target.closest("[data-found]");
@@ -2734,11 +2795,54 @@ $("b-found").addEventListener("click", function (event) {
   showFound();
   showDraft();
 });
+
+// The full USDA database. It is only asked when she taps the button, never while she types.
+function fullSearchHtml(part) {
+  draft.part = part || "";
+  if (!part) return "";
+  const asked = draft.usda && draft.usda.part === part ? draft.usda : null, button = function (act, label) { return '<button type="button" class="secondary" data-ask="' + act + '" style="margin-top:12px">' + label + '</button>'; };
+  if (!asked) return button("usda", "Search All Foods and Brands");
+  return '<h2 style="margin:20px 0 0">From the USDA Database</h2>' +
+    (asked.foods.length ? "" : '<p class="hint" style="margin:8px 0 0">Nothing found for ' + escapeHtml(part) + '.</p>') +
+    asked.foods.map(function (f, i) {
+      return '<div class="food-line"><button type="button" class="plain" data-usda="' + i + '">' + escapeHtml(f.name) + '<small>' + f.n + " " + f.unit + " · " + numbersText(foodNumbers(f)) + '</small></button>' +
+             '<button type="button" class="round" data-usda="' + i + '" aria-label="Add ' + escapeHtml(f.name) + '"><svg class="icon"><use href="#i-plus"/></svg></button></div>';
+    }).join("") + button("ai", "Not Here? Estimate With AI");
+}
+$("b-found").addEventListener("click", async function (event) {
+  const ask = event.target.closest("[data-ask]"), pick = event.target.closest("[data-usda]"), mine = draft, part = draft.part;
+  const done = function () {   // that food is in: take it out of the search box
+    const typed = $("b-search").value;
+    $("b-search").value = typed.trim() === part ? "" : typed.split(/,|\n|\+|\band\b/i).map(function (p) { return p.trim(); }).filter(function (p) { return p && p !== part; }).join(", ");
+    showFound();
+    showDraft();
+  };
+  if (pick) { draft.foods.push(Object.assign({}, draft.usda.foods[Number(pick.dataset.usda)])); done(); return; }
+  if (!ask) return;
+  if (ask.dataset.ask === "ai" && !goals.aiOn) { openAiQuestion(); return; }
+  ask.disabled = true;
+  ask.textContent = ask.dataset.ask === "ai" ? "Estimating..." : "Searching...";
+  const answer = await askFood(ask.dataset.ask === "ai" ? { job: "meal", text: part, foods: foodNames() } : { job: "search", text: readAmount(part).name || part });
+  if (draft !== mine || $("b-search").value.indexOf(part) < 0) return;   // she moved on while this was loading
+  if (answer.problem) { showFound(); showMessage("meal-message", answer.problem, "error"); return; }
+  if (ask.dataset.ask === "usda") { draft.usda = { part: part, foods: answer.foods.map(function (x) { return usdaFood(x, part); }) }; showFound(); return; }
+  const foods = answer.foods.map(aiFood).filter(Boolean);
+  if (!foods.length) { showFound(); showMessage("meal-message", answer.note || "The AI didn't find any food in that.", "error"); return; }
+  draft.foods = draft.foods.concat(foods);
+  showGuess(answer.note);
+  done();
+});
+// One database result becomes an ingredient. "own" means the app finds it again next time.
+function usdaFood(x, part) {
+  const size = x.serving_grams;
+  return withAmount({ name: x.name, own: true, group: null, v: x.per100, units: size ? { serving: size, g: 1, oz: 28.35 } : { g: 1, oz: 28.35 }, n: size ? 1 : 100, unit: size ? "serving" : "g" }, readAmount(part));
+}
+
 // Enter adds the first match instead of logging the meal
 $("b-search").addEventListener("keydown", function (event) {
   if (event.key !== "Enter") return;
   event.preventDefault();
-  const button = $("b-found").querySelector('[data-found="all"]') || $("b-found").querySelector("[data-found]");
+  const button = $("b-found").querySelector('[data-found="all"]') || $("b-found").querySelector("[data-found], [data-ask]");
   if (button) button.click();
 });
 
@@ -2750,6 +2854,8 @@ function openLabel(open, replace) {
   draft.replace = replace === undefined ? null : replace;
   showMessage("label-message", "", "ok");
   if (!open) return;
+  $("l-shot").hidden = true;
+  $("l-scan").textContent = "Take a Photo of the Label";
   $("l-name").value = "";
   $("l-grams").value = "";
   showNumbers("l", [null, null, null, null]);
@@ -2777,6 +2883,132 @@ $("l-add").addEventListener("click", function () {
 });
 function badNumbers(v) { return v.some(function (x, k) { return x !== null && !(x >= 0 && x <= (k ? 1000 : 10000)); }); }
 
+// ----- Photos and the AI -----
+// GOAL: snap a photo, check what came back, log it. The AI only fills in the
+// same form she would fill in by hand, and nothing is saved until she taps Log.
+
+// Pass a note to our server (supabase/functions/food), which holds the keys.
+// The answer always has either what we asked for, or "problem": a sentence to show.
+async function askFood(note) {
+  const result = await db.functions.invoke("food", { body: note });
+  return result.error || !result.data ? { problem: "Couldn't connect. Check your signal, or use Manual." } : result.data;
+}
+function foodNames() { return ALL_FOODS.map(function (f) { return f.name; }).join("\n"); }
+
+// The yes or no question comes first, and only once
+let aiBack = "sheet-food";
+function openAiQuestion() {
+  aiBack = mealOpen ? "sheet-meal" : "sheet-food";
+  showMessage("ai-message", "", "ok");
+  openSheet("sheet-ai", $("f-date").value);
+}
+async function saveAi(on) {
+  const result = await db.from("athlete_profile").upsert({ user_id: currentUser.id, ai_on: on });
+  if (!result.error) goals.aiOn = on;
+  return !result.error;
+}
+$("ai-no").addEventListener("click", function () { openSheet(aiBack, $("f-date").value); });
+$("ai-yes").addEventListener("click", async function () {
+  if (!await saveAi(true)) { showMessage("ai-message", "Not saved. Check your connection and try again.", "error"); return; }
+  openSheet(aiBack, $("f-date").value);
+  toast("AI is on. Tap again to start.");
+});
+$("set-ai").addEventListener("change", async function () {
+  const on = $("set-ai").checked, saved = await saveAi(on);
+  $("set-ai").checked = goals.aiOn;
+  toast(!saved ? "Not saved. Try again." : on ? "AI is on" : "AI is off");
+});
+
+// Three buttons open the camera: a meal, a label, and a label inside Manual
+let photoJob = "meal";
+function pickPhoto(job) {
+  if (!goals.aiOn) { openAiQuestion(); return; }
+  photoJob = job;
+  $("photo-pick").value = "";   // so the same photo can be picked twice
+  $("photo-pick").click();
+}
+$("f-photo").addEventListener("click", function () { pickPhoto("meal"); });
+$("f-label").addEventListener("click", function () { pickPhoto("label"); });
+$("l-scan").addEventListener("click", function () { pickPhoto("label"); });
+
+// Make the photo smaller, so it sends fast. Redrawing it also drops hidden details, like where it was taken.
+async function smallPhoto(file) {
+  const picture = new Image(), address = URL.createObjectURL(file);
+  try {
+    picture.src = address;
+    await picture.decode();
+    const scale = Math.min(1, 1568 / Math.max(picture.naturalWidth, picture.naturalHeight)), canvas = document.createElement("canvas");
+    canvas.width = Math.round(picture.naturalWidth * scale);
+    canvas.height = Math.round(picture.naturalHeight * scale);
+    canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  } finally { URL.revokeObjectURL(address); }
+}
+
+$("photo-pick").addEventListener("change", async function () {
+  const file = $("photo-pick").files[0], job = photoJob, mine = draft, inMeal = mealOpen;
+  if (!file) return;
+  const say = function (text, kind) { showMessage(inMeal ? "label-message" : "photo-message", text, kind); };
+  const wait = function (on) { ["f-photo", "f-label", "l-scan"].forEach(function (id) { $(id).disabled = on; }); };
+  wait(true);
+  say(job === "meal" ? "Looking at your meal..." : "Reading the label...", "ok");
+  let photo = null, answer;
+  try { photo = await smallPhoto(file); } catch (e) { /* not a picture this phone can open */ }
+  answer = photo ? await askFood({ job: job, image: photo.split(",")[1], foods: job === "meal" ? foodNames() : "" }) : { problem: "That photo couldn't be opened. Try another one." };
+  wait(false);
+  say("", "ok");
+  if (draft !== mine || mealOpen !== inMeal || !$(inMeal ? "sheet-meal" : "sheet-food").classList.contains("open")) return;   // she moved on
+  if (answer.problem) { say(answer.problem, "error"); return; }
+
+  if (job === "meal") {
+    const foods = answer.foods.map(aiFood).filter(Boolean);
+    if (!foods.length) { say(answer.note || "No food found in that photo. Try another one.", "error"); return; }
+    openMeal("add");
+    $("b-title").textContent = "Check the Guess";
+    $("b-mode").hidden = true;
+    draft.foods = foods;
+    showGuess(answer.note, photo);
+    showDraft();
+    return;
+  }
+  const v = [answer.kcal, answer.protein, answer.carbs, answer.fat].map(toNumber);
+  if (v.every(function (x) { return x === null; })) { say("Couldn't read a nutrition label there. Get close, keep it flat and try again.", "error"); return; }
+  if (!inMeal) { openMeal("add"); $("b-title").textContent = "Check the Label"; $("b-mode").hidden = true; openLabel(true); $("l-name").blur(); }
+  $("l-photo").src = photo;
+  $("l-shot").hidden = false;
+  $("l-scan").textContent = "Take Another Photo";
+  if (answer.name) $("l-name").value = answer.name.slice(0, 80);
+  $("l-grams").value = answer.serving_grams || "";
+  showNumbers("l", v);
+  $("l-shot").scrollIntoView({ block: "center" });
+});
+
+// One food from the AI becomes an ingredient. If it's on our list, use the list's numbers: they were measured.
+function aiFood(x) {
+  const grams = Math.round(x.grams), known = ALL_FOODS.find(function (f) { return f.name === x.list_name; });
+  if (!(grams > 0)) return null;
+  return Object.assign({ name: x.name, group: null, units: { g: 1, oz: 28.35 }, v: [x.kcal, x.protein, x.carbs, x.fat].map(function (n) { return Math.round(n / x.grams * 100 * 100) / 100; }) },
+                       known, { n: grams, unit: "g" });
+}
+// Mark the open meal as a guess: show the photo, what the AI was unsure of, and the oil question.
+// showGuess(null) clears all of that.
+function showGuess(note, photo) {
+  draft.guess = note !== null;
+  $("meal-form").classList.toggle("guessed", draft.guess);
+  $("b-photo").hidden = !photo;
+  $("b-photo").src = photo || "";
+  $("b-note").hidden = !draft.guess;
+  $("b-note").textContent = "These amounts are a guess, so fix any you know. " + (note || "");
+  $("b-oil-card").hidden = !draft.guess;
+  setChoice("b-oil", null);
+}
+$("b-oil").addEventListener("change", function () {
+  const much = getChoice("b-oil"), oil = ALL_FOODS.find(function (f) { return f.name === "Olive oil"; });
+  draft.foods = draft.foods.filter(function (f) { return !f.addedOil; });   // changing the answer replaces the oil
+  if (much !== "none") draft.foods.push(Object.assign({}, oil, { n: 1, unit: much === "lot" ? "tbsp" : "tsp", addedOil: true }));
+  showDraft();
+});
+
 // ----- Save -----
 $("meal-form").addEventListener("submit", function (event) { event.preventDefault(); saveMeal(true); });
 $("b-save-only").addEventListener("click", function () { saveMeal(false); });
@@ -2803,7 +3035,7 @@ async function saveMeal(logIt) {
   }
   // 2. The entry for this day
   if (!result.error && logIt) {
-    const entry = Object.assign({ date: $("f-date").value, description: name, source: task === "edit" ? draft.row.source : task === "use" ? "favorite" : "manual" }, shared);
+    const entry = Object.assign({ date: $("f-date").value, description: name, source: task === "edit" ? draft.row.source : draft.guess ? "ai" : task === "use" ? "favorite" : "manual" }, shared);
     result = task === "edit" ? await db.from("food_entries").update(entry).eq("id", draft.row.id) : await db.from("food_entries").insert(entry);
   }
   $("b-log").disabled = $("b-save-only").disabled = false;
@@ -3883,6 +4115,7 @@ function promptForCamp() {
 function prepareSettings() {
   const on = campIsOn();
   loadTargets();
+  $("set-ai").checked = goals.aiOn;
   $("set-camp-title").textContent = on ? "Edit Your Camp" : "Set Up a Camp";
   $("set-camp-detail").textContent = on ? campName(currentCamp) + (currentCamp.weigh_in_date ? ", weigh-in " + prettyDate(currentCamp.weigh_in_date) : "") : "Sport, weights and dates";
   $("set-camp-new").hidden = !on;
@@ -4090,7 +4323,7 @@ let profileFailed = false;
 function aboutMissing() { return !profileFailed && !(goals.heightCm && goals.birthYear && goals.startWeightKg && agreed); }
 
 // Has she agreed to the newest data notice? Raise the number when the notice changes, and everyone is asked again.
-const NOTICE_VERSION = 2;
+const NOTICE_VERSION = 3;
 let agreed = false;
 function hasAgreed(profile) {
   if (!profile) return false;                       // brand new
@@ -4164,7 +4397,7 @@ $("feedback-form").addEventListener("submit", async function (event) {
 // ----- Your data: download and erase -----
 // Every table that holds something she logged. A new table must be added here too.
 const DATA_TABLES = [["athlete_profile","About you and goals"], ["daily_checkins","Daily check-ins"], ["periods","Periods"], ["food_entries","Food"],
-                     ["food_favorites","My Meals"], ["training_sessions","Training"], ["camps","Camps"], ["feedback","Feedback you sent"]];
+                     ["food_favorites","My Meals"], ["training_sessions","Training"], ["camps","Camps"], ["feedback","Feedback you sent"], ["ai_usage","AI estimates used per day"]];
 
 function prepareData() {
   const ready = profileReady && !aboutMissing();
@@ -4245,7 +4478,7 @@ function showErased() {
 // ----- Daily goals -----
 // Saved with her profile, so they follow her to a new phone.
 const MIN_SLEEP_GOAL = 7;
-let goals = { kcal: null, protein: null, sleep: 8, heightCm: null, birthYear: null, startWeightKg: null, hideKcal: false, cycleType: null };
+let goals = { kcal: null, protein: null, sleep: 8, heightCm: null, birthYear: null, startWeightKg: null, hideKcal: false, cycleType: null, aiOn: false };
 
 function readGoals(profile) {
   goals = {
@@ -4257,7 +4490,8 @@ function readGoals(profile) {
     birthYear: profile.birth_year ?? null,
     startWeightKg: profile.start_weight_kg ? Number(profile.start_weight_kg) : null,
     hideKcal:  !!profile.hide_calories,
-    cycleType: profile.cycle_type ?? null
+    cycleType: profile.cycle_type ?? null,
+    aiOn:      !!profile.ai_on
   };
   document.body.classList.toggle("hide-kcal", goals.hideKcal);
 }
@@ -4319,7 +4553,7 @@ $("tg-save").addEventListener("click", async function () {
   if (result.error) return problem("Not saved: " + result.error.message);
   saveSetting("targetKcal", "");      // the old copies on this phone are no longer needed
   saveSetting("targetProtein", "");
-  readGoals(Object.assign({ cycle_type: goals.cycleType }, row));
+  readGoals(Object.assign({ cycle_type: goals.cycleType, ai_on: goals.aiOn }, row));
   showMessage("tg-message", "", "ok");
   showMessage("tg-suggested", "", "ok");
   toast("Goals saved ✓");
@@ -4412,7 +4646,8 @@ function howSections() {
       p("In " + name("Your Week") + ", being within " + pct(CLOSE_ENOUGH) + " of a food goal counts as meeting it. You'll see a note about recovery if you average under " + SHORT_SLEEP_HOURS + " hours of sleep and you've also trained " + MANY_TRAINING_DAYS + " or more days, lost weight fast or had low energy.")],
 
     ["Where food numbers come from",
-      p("The food list uses average numbers from the US Department of Agriculture. A few aren't in its list: the Trader Joe's granola comes from a nutrition website, and mixed berries is the average of three berries. Your brand can differ, so add it from its label if you eat it often.") +
+      p("The food list uses average numbers from the US Department of Agriculture. A few aren't in its list: the Trader Joe's granola comes from a nutrition website, and mixed berries is the average of three berries. Your brand can differ, so add it from its label if you eat it often. " + name("Search All Foods and Brands") + " looks in the department's full database.") +
+      p("If you turn on AI, a photo of your meal gives you a starting guess. AI names each food and guesses how much is there. Foods on our list then use the list's numbers, and AI estimates the rest. It can't see oil, sauces or how deep a bowl is, so fix any amount you know. A label photo only copies the numbers for you to check.") +
       p("Raw and cooked food have separate lines, because rice soaks up water and meat loses it. Weigh it the way the name says.") +
       p("Being a little off is fine. What helps most is logging the same way every day. If a food has no calories saved, we leave that day out instead of counting it as zero.")],
 
