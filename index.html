@@ -1870,7 +1870,7 @@ function homeProgressHtml(weights) {
     (avgKg <= topKg ? "." : ", so there's a bit to lose. No rush.") + '</span>';
 }
 
-// One day as a list: training, then food, then the morning weigh-in (newest first).
+// One day as a list: training, then food from breakfast to snack, then the morning weigh-in.
 function feedRows(date, sessions, foods, checkin) {
   const row = function (iconHtml, title, detail, amount) {
     return '<button type="button" class="plain" data-feed="' + date + '">' + iconHtml + '<span class="what"><span>' + title + '</span>' +
@@ -1881,7 +1881,7 @@ function feedRows(date, sessions, foods, checkin) {
     // "load" is a number for the app, not for her
     const detail = sessionDetail(s).split(" · ").filter(function (bit) { return !bit.startsWith("load"); }).join(" · ");
     return row(icon(s.category || "other", "var(--c-train)"), title[0], detail, title[1] || "");
-  }).concat(foods.slice().reverse().map(function (f) {
+  }).concat(inMealOrder(foods).map(function (f) {
     const amount = goals.hideKcal ? (f.protein_g === null ? "" : Math.round(f.protein_g) + " g protein") : f.calories === null ? "–" : Math.round(f.calories).toLocaleString() + " kcal";
     return row(icon("food", "var(--c-food)"), escapeHtml(f.description || "Food"), f.meal ? labelFor(MEALS, f.meal) : "", amount);
   })).concat(checkin && checkin.weight_kg !== null ? [
@@ -2473,6 +2473,11 @@ function totalsHtml(v) {    // all four, the same size, with no goal or color on
     return '<div' + (k ? "" : ' class="kcal"') + '><strong>' + (x === null ? "–" : Math.round(x).toLocaleString() + (k ? " g" : "")) + '</strong><span>' + NUMBERS[k][1] + '</span></div>';
   }).join("");
 }
+// Breakfast, lunch, dinner, snack, whatever order they were logged in. Food without a meal goes last.
+function inMealOrder(rows) {
+  const place = function (e) { const i = MEALS.findIndex(function (m) { return m[0] === e.meal; }); return i < 0 ? MEALS.length : i; };
+  return rows.slice().sort(function (a, b) { return place(a) - place(b); });
+}
 // "Lunch · 540 kcal · 35 g protein"
 function foodDetail(e) { return (e.meal ? labelFor(MEALS, e.meal) + ' · ' : '') + numbersText(rowNumbers(e)); }
 
@@ -2543,7 +2548,7 @@ async function loadFood() {
   if (entries.error) {
     $("f-entries").innerHTML = '<span class="hint">Could not load.</span>';
   } else {
-    foodEntries = entries.data;
+    foodEntries = inMealOrder(entries.data);
     const numbers = foodEntries.map(rowNumbers);
     // The day so far: add what is known, and say so when something is missing
     $("f-totals").innerHTML = totalsHtml([0, 1, 2, 3].map(function (k) { return numbers.reduce(function (sum, v) { return sum + (v[k] || 0); }, 0); }));
@@ -2674,8 +2679,8 @@ function byFoods() { return getChoice("b-mode") === "foods"; }
 function showNumbers(box, v) { v.forEach(function (x, i) { $(box + "-" + i).value = x ?? ""; }); }
 function readNumbers(box) { return [0, 1, 2, 3].map(function (i) { return toNumber($(box + "-" + i).value); }); }
 function draftNumbers() { return byFoods() ? addUp(draft.foods.map(foodNumbers)) : readNumbers("n"); }
-function draftName() {   // "Mixed berries, Granola" when she didn't name it
-  return $("b-name").value.trim() || (byFoods() ? draft.foods.map(function (f) { return f.name.split(",")[0]; }).join(", ").slice(0, 120) : "") || "Food";
+function draftName() {   // "Chicken breast, Pasta" when she didn't name it. Foods from a label keep their whole name: "Market Basket, chicken"
+  return $("b-name").value.trim() || (byFoods() ? draft.foods.map(function (f) { return f.own ? f.name : f.name.split(",")[0]; }).join(", ").slice(0, 120) : "") || "Food";
 }
 
 // Draw the whole list again. Used when foods are added, removed or swapped.
@@ -3717,7 +3722,7 @@ async function loadDay() {
     card("Morning Check-In", "sheet-morning", morning || c.notes ? "Edit" : "Add", (morning || !c.notes ? line(morning || "Nothing logged.") : "") + note(c.notes)) +
     card("Food", "sheet-food", food.data.length ? "Edit" : "Add",
       line((food.data.length ? "" : "Nothing logged. ") + (c.food_complete ? "Day marked complete." : "Not marked complete.")) +
-      food.data.map(function (e) {
+      inMealOrder(food.data).map(function (e) {
         return '<div class="entry"><div>' + escapeHtml(e.description || "Food") + '<br><span>' + foodDetail(e) + '</span></div></div>';
       }).join("")) +
     card("Training &amp; Recovery", "sheet-train", "Add", sessions.data.length ? sessions.data.map(function (s) {
