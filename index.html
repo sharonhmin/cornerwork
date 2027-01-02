@@ -1132,7 +1132,7 @@
 <!-- ONE MEAL: used to add food, set up a meal, change a meal before logging it, or fix an entry -->
 <div class="sheet" id="sheet-meal">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2 id="b-title">Manual Entry</h2><button class="close-btn" data-close aria-label="Back to Food">✕</button></div>
+  <div class="sheet-head"><h2 id="b-title">Manual Entry</h2><button class="close-btn" data-close aria-label="Back">✕</button></div>
   <form id="meal-form">
     <p class="hint" id="b-date" hidden></p>
     <img class="shot" id="b-photo" alt="Your photo" hidden>
@@ -1275,6 +1275,7 @@
 
   <button class="primary" type="submit">Save Session</button>
   <div id="session-message" class="message"></div>
+  <button type="button" class="link" id="s-delete" style="display:block;margin:14px auto 0" hidden>Remove This Session</button>
 </form>
 
 <div class="toast" id="toast"></div>
@@ -1641,7 +1642,7 @@ function openSheet(id, date) {
 }
 function closeSheets() {
   // One meal and My Meals sit on top of Food, so ✕ goes back one step
-  if (mealOpen) { mealOpen = false; openSheet(mealBack, $("f-date").value); return; }
+  if (mealOpen) { mealOpen = false; if (mealBack) { openSheet(mealBack, $("f-date").value); return; } }
   if ($("sheet-meals").classList.contains("open")) { openSheet("sheet-food", $("f-date").value); return; }
   document.querySelectorAll(".sheet.open").forEach(function (s) { s.classList.remove("open"); });
   $("backdrop").classList.remove("open");
@@ -1664,10 +1665,20 @@ $("t-progress").addEventListener("click", function () { switchTab("camp"); });
 $("t-fuel").addEventListener("click", function () { openSheet("sheet-food"); });
 $("t-training").addEventListener("click", function () { openSheet("sheet-train"); });
 $("t-sleep").addEventListener("click", function () { openSheet("sheet-morning"); });
-// Tap anything in the list to see or fix that day
+// Tap anything in the list to fix just that one thing
 $("t-feed").addEventListener("click", function (event) {
   const row = event.target.closest("[data-feed]");
-  if (row) openDay(row.dataset.feed);
+  if (!row) return;
+  const date = row.dataset.feed, what = row.dataset.what, find = function (list) { return list.find(function (x) { return String(x.id) === row.dataset.id; }); };
+  if (what === "food") {
+    $("f-date").value = date;
+    loadFood();               // so search and Swap know her own foods
+    openMeal("edit", find(feedFoods));
+    mealBack = null;          // ✕ goes back to Home
+    return;
+  }
+  openSheet(what === "weight" ? "sheet-morning" : what === "period" ? "sheet-period" : "sheet-train", date);
+  if (what === "training") startEditingSession(find(feedSessions));
 });
 $("t-period").addEventListener("click", function () { openSheet("sheet-period"); });
 
@@ -1779,6 +1790,7 @@ function guessTimeOfDay() {
 // GOAL: read like a bank app. Your weight is the balance, then one line per
 // subject, then a list of what you logged. Each line is one tap from logging.
 // =====================================================================
+let feedFoods = [], feedSessions = [];   // what the list on Home shows, so a tap can open it
 async function loadToday() {
   if (!currentUser) return;
   const today = todayLocal();
@@ -1846,6 +1858,8 @@ async function loadToday() {
   }), trainingDays + (trainingDays === 1 ? " day" : " days"), "in the last 7");
 
   // --- What you logged today and yesterday ---
+  feedFoods = foods;
+  feedSessions = allSessions;
   // Food she unfolded stays unfolded when the list is drawn again
   const unfolded = Array.from($("t-feed").querySelectorAll("details[open]")).map(function (d) { return d.dataset.foods; });
   $("t-feed").innerHTML = [["Today", today], ["Yesterday", daysAgo(1)]].map(function (day) {
@@ -1893,22 +1907,22 @@ function feedRows(date, sessions, foods, checkin, foodOpen) {
   const inside = function (title, detail, amount) {
     return '<span class="what"><span>' + title + '</span>' + (detail ? '<small>' + detail + '</small>' : "") + '</span><span class="amount">' + amount + '</span>';
   };
-  const row = function (iconHtml, title, detail, amount) {
-    return '<button type="button" class="plain" data-feed="' + date + '">' + iconHtml + inside(title, detail, amount) + '</button>';
+  const row = function (what, id, iconHtml, title, detail, amount) {   // "what" and "id" say which one thing a tap opens
+    return '<button type="button" class="plain" data-feed="' + date + '" data-what="' + what + '" data-id="' + id + '">' + iconHtml + inside(title, detail, amount) + '</button>';
   };
   const weighIn = checkin && checkin.weight_kg !== null
-    ? row(icon("scale", "var(--c-weight)"), "Morning weigh-in", checkin.sleep_hours ? "Slept " + formatSleep(checkin.sleep_hours) : "", formatWeightShort(checkin.weight_kg)) : "";
+    ? row("weight", "", icon("scale", "var(--c-weight)"), "Morning weigh-in", checkin.sleep_hours ? "Slept " + formatSleep(checkin.sleep_hours) : "", formatWeightShort(checkin.weight_kg)) : "";
 
   const flow = checkin && checkin.period_flow && checkin.period_flow !== "none" ? checkin.period_flow : "";
   const now = periods.find(function (p) { return date >= p.start_date && date <= lastKnownDay(p); });
   const period = now || flow
-    ? row(icon("period", "var(--c-period)"), "Period", flow ? labelFor(FLOWS, flow) : "", now ? "Day " + (daysBetween(now.start_date, date) + 1) : "") : "";
+    ? row("period", "", icon("period", "var(--c-period)"), "Period", flow ? labelFor(FLOWS, flow) : "", now ? "Day " + (daysBetween(now.start_date, date) + 1) : "") : "";
 
   const training = sessions.slice().reverse().map(function (s) {
     const title = sessionTitle(s).split(" · ");   // "Muay Thai · 90 min" becomes a name and an amount
     // "load" is a number for the app, not for her
     const detail = sessionDetail(s).split(" · ").filter(function (bit) { return !bit.startsWith("load"); }).join(" · ");
-    return row(icon(s.category || "other", "var(--c-train)"), title[0], detail, title[1] || "");
+    return row("training", s.id, icon(s.category || "other", "var(--c-train)"), title[0], detail, title[1] || "");
   }).join("");
 
   const field = goals.hideKcal ? "protein_g" : "calories", unit = goals.hideKcal ? " g protein" : " kcal";
@@ -1919,7 +1933,7 @@ function feedRows(date, sessions, foods, checkin, foodOpen) {
   const food = !foods.length ? "" : '<details data-foods="' + date + '"' + (foodOpen ? " open" : "") + '><summary>' + icon("food", "var(--c-food)") +
     inside('Food<svg class="icon down" aria-hidden="true"><use href="#i-down"/></svg>', foods.length + (foods.length === 1 ? " item" : " items"), amount(foods)) + '</summary>' +
     inMealOrder(foods).map(function (f) {
-      return row("", escapeHtml(f.description || "Food"), f.meal ? labelFor(MEALS, f.meal) : "", amount([f]));
+      return row("food", f.id, "", escapeHtml(f.description || "Food"), f.meal ? labelFor(MEALS, f.meal) : "", amount([f]));
     }).join("") + '</details>';
 
   return weighIn + period + training + food;
@@ -2477,7 +2491,7 @@ let foodEntries = [];      // what is logged on the day shown
 let ownFoods = [];         // foods added from a label before, so they can be found again
 let draft = null;
 let mealOpen = false;      // the panel for one meal is open
-let mealBack = "sheet-food";   // where ✕ goes from there: Food or My Meals
+let mealBack = "sheet-food";   // where ✕ goes from there: Food, My Meals, or null for Home
 
 
 // ----- Numbers -----
@@ -2711,8 +2725,8 @@ function openMeal(task, row) {
   $("b-keep-line").hidden = task === "setup";
   $("b-keep-text").textContent = task === "use" ? "Keep my changes for next time" : "Save to My Meals";
   $("b-save-only").hidden = task !== "setup";
-  $("b-delete").hidden = task !== "use";
-  $("b-delete").textContent = "Delete From My Meals";
+  $("b-delete").hidden = task !== "use" && task !== "edit";
+  $("b-delete").textContent = task === "edit" ? "Remove This Food" : "Delete From My Meals";
   $("b-search").value = "";
   showNumbers("n", row ? rowNumbers(row) : [null, null, null, null]);
   showMessage("meal-message", "", "ok");
@@ -3093,17 +3107,17 @@ async function saveMeal(logIt) {
   $("b-log").disabled = $("b-save-only").disabled = false;
   if (result.error) return problem("Not saved: " + result.error.message);
   toast(!logIt || task === "edit" ? "Saved ✓" : "Logged ✓");
-  if (logIt) mealBack = "sheet-food";   // show it in the day's list
+  if (logIt && mealBack) mealBack = "sheet-food";   // show it in the day's list
   closeSheets();
   loadToday();
 }
 
 $("b-delete").addEventListener("click", async function () {
-  // First tap asks, second tap deletes. What she logged before stays.
+  // First tap asks, second tap deletes. Deleting a saved meal keeps what she logged before.
   if ($("b-delete").textContent !== "Tap Again to Delete") { $("b-delete").textContent = "Tap Again to Delete"; return; }
-  const result = await db.from("food_favorites").delete().eq("id", draft.row.id);
+  const result = await db.from(draft.task === "edit" ? "food_entries" : "food_favorites").delete().eq("id", draft.row.id);
   toast(result.error ? "Not deleted. Try again." : "Deleted");
-  if (!result.error) closeSheets();
+  if (!result.error) { closeSheets(); loadToday(); }
 });
 
 
@@ -3165,6 +3179,8 @@ let editingSession = null;
 function startEditingSession(s) {
   resetTrainForm();
   editingSession = s;
+  $("s-delete").hidden = false;
+  $("s-delete").textContent = "Remove This Session";
   $("s-date").value = s.date;
   setChoice("s-time", s.time_of_day);
   setChoice("s-category", s.category);
@@ -3187,8 +3203,19 @@ function startEditingSession(s) {
 }
 function stopEditingSession() {
   editingSession = null;
+  $("s-delete").hidden = true;
   resetTrainForm();
 }
+$("s-delete").addEventListener("click", async function () {
+  // First tap asks, second tap removes
+  if ($("s-delete").textContent !== "Tap Again to Remove") { $("s-delete").textContent = "Tap Again to Remove"; return; }
+  const result = await db.from("training_sessions").delete().eq("id", editingSession.id);
+  toast(result.error ? "Not removed. Try again." : "Removed");
+  if (result.error) return;
+  stopEditingSession();
+  closeSheets();
+  loadToday();
+});
 
 $("sheet-train").addEventListener("submit", async function (event) {
   event.preventDefault();
